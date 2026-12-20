@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTutorialMeta } from '@/lib/content';
+import { getTutorialMeta, isTutorialPublishedInLocale } from '@/lib/content';
 import type { Locale } from '@/lib/types';
 import fs from 'fs';
 import path from 'path';
@@ -15,6 +15,9 @@ import { getContentDir } from '@/lib/content';
 export function NextStep({ slug, locale }: { slug: string; locale: Locale }) {
   const meta = getTutorialMeta(slug);
   if (!meta) return null;
+  // Never link to a page that isn't published in this locale (avoids 404s
+  // for zh-only / en-only tutorials).
+  if (!isTutorialPublishedInLocale(meta, locale)) return null;
 
   // Try to load the title from the locale-specific MDX; fall back to English
   let title = slug;

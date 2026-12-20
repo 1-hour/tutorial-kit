@@ -92,7 +92,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
       entries.push({
         url: `${baseUrl}/${locale}/tutorials/${slug}/`,
-        lastModified: meta.date ? new Date(meta.date) : now,
+        lastModified: meta.updated
+          ? new Date(meta.updated)
+          : meta.date
+            ? new Date(meta.date)
+            : now,
         changeFrequency: 'monthly',
         priority: 0.9,
         alternates: {

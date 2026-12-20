@@ -70,6 +70,8 @@ export interface TutorialMeta {
   duration: number;
   tags: string[];
   date: string;
+  /** Optional last-updated date (YYYY-MM-DD). Shown when != date; feeds sitemap lastmod + JSON-LD dateModified. */
+  updated?: string;
   published: boolean;
   cover?: string;
   author?: string;
@@ -159,6 +161,9 @@ export interface UIStrings {
     not_translated_title: string;
     not_translated_description: string;
     view_in_english: string;
+    by: string;
+    updated: string;
+    related: string;
   };
   list: {
     title: string;

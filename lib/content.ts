@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import readingTime from 'reading-time';
 import type {
   Locale,
@@ -217,6 +217,71 @@ export function getAllTutorials(locale: Locale): TutorialSummary[] {
  */
 export function getTutorialsByCategory(locale: Locale, categorySlug: string): TutorialSummary[] {
   return getAllTutorials(locale).filter((t) => t.category === categorySlug);
+}
+
+/**
+ * CTA configuration (content/cta.yaml, optional).
+ * Product CTA cards at the end of mapped tutorials. Absent file => no CTAs.
+ */
+export interface CTAProduct {
+  name: Record<string, string>;
+  tagline?: Record<string, string>;
+  url: string;
+}
+
+export interface CTAConfig {
+  products: Record<string, CTAProduct>;
+  pages: Record<string, { product: string; text?: Record<string, string> }>;
+}
+
+export interface ResolvedCTA {
+  name: string;
+  tagline: string;
+  text: string;
+  url: string; // product url + UTM params
+}
+
+let ctaConfigCache: CTAConfig | null | undefined;
+export function getCTAConfig(): CTAConfig | null {
+  if (ctaConfigCache !== undefined) return ctaConfigCache;
+  const filePath = path.join(getContentDir(), 'cta.yaml');
+  if (!fs.existsSync(filePath)) {
+    ctaConfigCache = null;
+    return null;
+  }
+  const raw = fs.readFileSync(filePath, 'utf-8');
+  ctaConfigCache = yaml.load(raw) as CTAConfig;
+  return ctaConfigCache;
+}
+
+/** Resolve the product CTA for a (locale, slug) pair. Returns null when unmapped. */
+export function getCTAForPage(slug: string, locale: Locale): ResolvedCTA | null {
+  const cfg = getCTAConfig();
+  if (!cfg?.products || !cfg.pages) return null;
+  const page = cfg.pages[`${locale}/${slug}`] ?? cfg.pages[slug];
+  if (!page) return null;
+  const product = cfg.products[page.product];
+  if (!product) return null;
+  const utm = `utm_source=1hour.guide&utm_medium=cta&utm_campaign=${slug}`;
+  const base = product.url.endsWith('/') ? product.url.slice(0, -1) : product.url;
+  return {
+    name: product.name?.[locale] ?? product.name?.en ?? page.product,
+    tagline: product.tagline?.[locale] ?? product.tagline?.en ?? '',
+    text: page.text?.[locale] ?? page.text?.en ?? '',
+    url: `${base}/?${utm}`,
+  };
+}
+
+/** Same-category tutorials (excluding self), newest first. */
+export function getRelatedTutorials(
+  slug: string,
+  locale: Locale,
+  categorySlug: string,
+  n = 3,
+): TutorialSummary[] {
+  return getTutorialsByCategory(locale, categorySlug)
+    .filter((t) => t.slug !== slug)
+    .slice(0, n);
 }
 
 /**

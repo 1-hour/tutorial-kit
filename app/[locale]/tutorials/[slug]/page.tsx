@@ -18,6 +18,7 @@ import { buildAlternates } from '@/lib/metadata';
 import { ReadingProgress } from '@/components/reading-progress';
 import { ReadingTimer } from '@/components/reading-timer';
 import { MDXContent } from '@/components/mdx-content';
+import { RelatedAndCTA } from '@/components/related-and-cta';
 import type { Locale } from '@/lib/types';
 
 export async function generateStaticParams() {
@@ -104,18 +105,63 @@ export default async function TutorialPage({
   if (!tut) notFound();
 
   const ui = getUIStrings(loc);
+  const site = getSiteConfig();
   const category = getCategoryBySlug(tut.meta.category);
   const color = category?.color || 'blue';
-  const dateFormatted = (() => {
+  const fmt = (d: string) => {
     try {
-      return format(new Date(tut.meta.date), 'MMM d, yyyy');
+      return format(new Date(d), 'MMM d, yyyy');
     } catch {
-      return tut.meta.date;
+      return d;
     }
-  })();
+  };
+  const dateFormatted = fmt(tut.meta.date);
+  const updatedFormatted = tut.meta.updated ? fmt(tut.meta.updated) : null;
+
+  // HowTo steps from the MDX TimeBlock titles (deterministic, build-time).
+  const howToSteps = Array.from(
+    tut.content.matchAll(/<TimeBlock[^>]*title="([^"]+)"/g),
+    (m) => m[1] as string,
+  );
+
+  const jsonLd: Array<Record<string, unknown>> = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: tut.frontmatter.title,
+      description: tut.frontmatter.description,
+      datePublished: tut.meta.date,
+      dateModified: tut.meta.updated || tut.meta.date,
+      inLanguage: loc === 'zh' ? 'zh-CN' : 'en',
+      author: { '@type': 'Person', name: site.author.name, url: site.author.url },
+      mainEntityOfPage: `${site.url}/${loc}/tutorials/${slug}/`,
+      image: [`${site.url}/og/${slug}-${loc}.png`],
+    },
+  ];
+  if (howToSteps.length >= 2) {
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: tut.frontmatter.title,
+      totalTime: `PT${tut.meta.duration}M`,
+      step: howToSteps.map((title, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        name: title,
+        text: title,
+      })),
+    });
+  }
 
   return (
     <>
+      {jsonLd.map((obj, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(obj) }}
+        />
+      ))}
       <ReadingProgress />
       <ReadingTimer slug={slug} duration={tut.meta.duration} locale={loc} />
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -139,7 +185,23 @@ export default async function TutorialPage({
             <span>•</span>
             <span>{ui.difficulty[tut.meta.difficulty]}</span>
             <span>•</span>
-            <span>{dateFormatted}</span>
+            <span>
+              <a
+                href={site.author.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-foreground"
+              >
+                {ui.tutorial.by} {site.author.name}
+              </a>
+            </span>
+            <span>•</span>
+            <span>
+              {dateFormatted}
+              {updatedFormatted && updatedFormatted !== dateFormatted && (
+                <> · {ui.tutorial.updated} {updatedFormatted}</>
+              )}
+            </span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-bold mb-4 leading-tight">
             {tut.frontmatter.title}
@@ -162,6 +224,9 @@ export default async function TutorialPage({
         <div className="prose prose-lg dark:prose-invert max-w-none">
           <MDXContent source={tut.content} locale={loc} />
         </div>
+
+        {/* Related tutorials + product CTA (mapped in content/cta.yaml) */}
+        <RelatedAndCTA slug={slug} locale={loc} category={tut.meta.category} />
 
         {/* Footer */}
         <div className="mt-16 pt-8 border-t">

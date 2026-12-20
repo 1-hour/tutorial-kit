@@ -52,6 +52,38 @@ export function Footer({ locale }: { locale: Locale }) {
                 </a>
               )}
             </p>
+            <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+              <li>
+                <a
+                  href="https://wuma.dev/?utm_source=1hour.guide&utm_medium=cta&utm_campaign=footer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground"
+                >
+                  wuma — {locale === 'zh' ? 'AI 落地页生成器' : 'AI landing pages'}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://zshare.wencai.app/?utm_source=1hour.guide&utm_medium=cta&utm_campaign=footer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground"
+                >
+                  zshare — {locale === 'zh' ? '资源库' : 'resource library'}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://shop.wencai.app/?utm_source=1hour.guide&utm_medium=cta&utm_campaign=footer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground"
+                >
+                  {locale === 'zh' ? '店屋' : 'Shophouse'} — {locale === 'zh' ? '开自己的小店' : 'your own shop'}
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
