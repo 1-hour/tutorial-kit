@@ -28,7 +28,8 @@ export default async function HomePage({
   const loc = locale as Locale;
 
   const ui = getUIStrings(loc);
-  const tutorials = getAllTutorials(loc).slice(0, 3);
+  const allTutorials = getAllTutorials(loc);
+  const tutorials = allTutorials.slice(0, 3);
   const categories = getCategories();
   const roadmap = getRoadmap();
 
@@ -156,7 +157,7 @@ export default async function HomePage({
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-y">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div>
-            <div className="text-3xl font-bold gradient-text">{tutorials.length}+</div>
+            <div className="text-3xl font-bold gradient-text">{allTutorials.length}+</div>
             <div className="text-sm text-muted-foreground mt-1">{ui.home.stats.tutorials}</div>
           </div>
           <div>
