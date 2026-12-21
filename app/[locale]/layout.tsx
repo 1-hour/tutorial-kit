@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ToastProvider } from '@/components/toast';
+import { OutboundTracker } from '@/components/outbound-tracker';
 import { getSiteConfig, getLocales, isValidLocale } from '@/lib/content';
 import { buildAlternates } from '@/lib/metadata';
 import type { Locale } from '@/lib/types';
@@ -76,6 +77,7 @@ export default async function LocaleLayout({
       <Header locale={loc} />
       <main className="min-h-[calc(100vh-8rem)]">{children}</main>
       <Footer locale={loc} />
+      <OutboundTracker />
     </ToastProvider>
   );
 }
