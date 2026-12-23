@@ -222,7 +222,7 @@ export default async function TutorialPage({
 
         {/* Body */}
         <div className="prose prose-lg dark:prose-invert max-w-none">
-          <MDXContent source={tut.content} locale={loc} />
+          <MDXContent source={tut.content} locale={loc} slug={slug} />
         </div>
 
         {/* Related tutorials + product CTA (mapped in content/cta.yaml) */}
