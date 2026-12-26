@@ -48,8 +48,7 @@ export function Analytics() {
         <Script
           id="counterscale-tracker"
           src={`${counterscale.dashboardUrl}/tracker.js`}
-          strategy="afterInteractive"
-          defer
+          strategy="lazyOnload"
         />
       )}
     </>
