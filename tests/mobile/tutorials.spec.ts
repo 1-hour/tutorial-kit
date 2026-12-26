@@ -94,8 +94,8 @@ for (const { path, hasCta } of pages) {
 
     for (const product of ['wuma.dev', 'zshare.wencai.app', 'shop.wencai.app']) {
       const link = page.locator(`footer a[href*="${product}"]`);
-      await link.scrollIntoViewIfNeeded();
       await expect(link).toBeVisible();
+      await link.scrollIntoViewIfNeeded();
       await expect(link).toHaveAttribute('href', /utm_campaign=footer/);
       const box = await link.boundingBox();
       expect(box?.height, `${product} touch target`).toBeGreaterThanOrEqual(44);
