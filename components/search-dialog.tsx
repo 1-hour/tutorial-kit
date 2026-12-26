@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Fuse, { type FuseResult } from 'fuse.js';
 import type { Locale } from '@/lib/types';
@@ -21,21 +21,43 @@ interface SearchDialogProps {
   locale: Locale;
   placeholder: string;
   noResults: string;
+  minLabel: string;
 }
 
-export function SearchDialog({ locale, placeholder, noResults }: SearchDialogProps) {
+export function SearchDialog({ locale, placeholder, noResults, minLabel }: SearchDialogProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<SearchItem[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const loadingRef = useRef(false);
+
+  const loadIndex = useCallback(() => {
+    if (items.length > 0 || loadingRef.current) return;
+    loadingRef.current = true;
+    setLoading(true);
+    fetch('/search-index.json')
+      .then((r) => r.json())
+      .then((data: SearchItem[]) => setItems(data))
+      .catch(() => setItems([]))
+      .finally(() => {
+        loadingRef.current = false;
+        setLoading(false);
+      });
+  }, [items.length]);
+
+  const openDialog = useCallback(() => {
+    setOpen(true);
+    loadIndex();
+  }, [loadIndex]);
 
   // Keyboard shortcut: Cmd/Ctrl+K to open
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setOpen((v) => !v);
+        if (open) setOpen(false);
+        else openDialog();
       }
       if (e.key === 'Escape') {
         setOpen(false);
@@ -43,21 +65,7 @@ export function SearchDialog({ locale, placeholder, noResults }: SearchDialogPro
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, []);
-
-  // Load index on first open
-  useEffect(() => {
-    if (open && items.length === 0 && !loading) {
-      setLoading(true);
-      fetch('/search-index.json')
-        .then((r) => r.json())
-        .then((data: SearchItem[]) => {
-          setItems(data);
-          setLoading(false);
-        })
-        .catch(() => setLoading(false));
-    }
-  }, [open, items.length, loading]);
+  }, [open, openDialog]);
 
   // Focus input on open
   useEffect(() => {
@@ -94,9 +102,9 @@ export function SearchDialog({ locale, placeholder, noResults }: SearchDialogPro
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground border rounded-lg hover:border-foreground/30 transition-colors"
-        aria-label="Search"
+        onClick={openDialog}
+        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2"
+        aria-label={placeholder}
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -130,7 +138,7 @@ export function SearchDialog({ locale, placeholder, noResults }: SearchDialogPro
               />
               <button
                 onClick={() => setOpen(false)}
-                className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 border rounded"
+                className="min-h-11 min-w-11 rounded border px-2 text-xs text-muted-foreground hover:text-foreground"
               >
                 ESC
               </button>
@@ -160,7 +168,7 @@ export function SearchDialog({ locale, placeholder, noResults }: SearchDialogPro
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1.5">
                           <span className="px-1.5 py-0.5 bg-muted rounded">{item.category}</span>
                           <span>•</span>
-                          <span>{item.duration} min</span>
+                          <span>{item.duration} {minLabel}</span>
                           <span>•</span>
                           <span>{item.difficulty}</span>
                         </div>

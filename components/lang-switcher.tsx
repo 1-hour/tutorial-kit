@@ -30,7 +30,7 @@ export function LangSwitcher({ currentLocale }: { currentLocale: Locale }) {
   const switchTo = (locale: Locale) => {
     try {
       localStorage.setItem('locale', locale);
-    } catch (e) {}
+    } catch {}
     // Replace /<currentLocale>/ with /<newLocale>/
     let newPath = pathname;
     if (pathname.startsWith(`/${currentLocale}/`)) {
@@ -46,7 +46,10 @@ export function LangSwitcher({ currentLocale }: { currentLocale: Locale }) {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+        aria-label={currentLocale === 'zh' ? '切换语言' : 'Switch language'}
+        aria-expanded={open}
+        aria-haspopup="menu"
       >
         🌐 {currentLocale.toUpperCase()}
         <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -55,12 +58,12 @@ export function LangSwitcher({ currentLocale }: { currentLocale: Locale }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-40 bg-background border rounded-lg shadow-lg overflow-hidden">
+        <div className="absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-lg border bg-background shadow-lg" role="menu">
           {AVAILABLE_LOCALES.map((loc) => (
             <button
               key={loc}
               onClick={() => switchTo(loc)}
-              className={`w-full text-left px-4 py-2 text-sm hover:bg-muted transition-colors ${
+              className={`min-h-11 w-full px-4 py-2 text-left text-sm transition-colors hover:bg-muted ${
                 loc === currentLocale ? 'font-medium text-[color:var(--primary)]' : ''
               }`}
             >

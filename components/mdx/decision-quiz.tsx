@@ -21,9 +21,12 @@ export type DecisionQuizProps = {
   questions: Question[];
   readyResult: QuizResult;
   fallback: string;
+  headingLevel?: 2 | 3;
 };
 
-export function DecisionQuiz({ slug, locale, title, questions, readyResult, fallback }: DecisionQuizProps) {
+export function DecisionQuiz({ slug, locale, title, questions, readyResult, fallback, headingLevel = 2 }: DecisionQuizProps) {
+  const Title = headingLevel === 3 ? 'h3' : 'h2';
+  const ResultTitle = headingLevel === 3 ? 'h4' : 'h3';
   const [answers, setAnswers] = useState<Record<string, 'yes' | 'no'>>({});
   const answeredAll = questions.every((question) => answers[question.id]);
   const firstNo = questions.find((question) => answers[question.id] === 'no');
@@ -31,7 +34,7 @@ export function DecisionQuiz({ slug, locale, title, questions, readyResult, fall
 
   return (
     <section className="not-prose my-8 rounded-lg border bg-muted/30 p-5" data-testid={`decision-quiz-${slug}`}>
-      <h2 className="mb-2 mt-0 text-2xl font-semibold">{title}</h2>
+      <Title className={headingLevel === 3 ? 'mb-2 mt-0 text-xl font-semibold' : 'mb-2 mt-0 text-2xl font-semibold'}>{title}</Title>
       <p className="mb-5 text-sm text-muted-foreground">
         {locale === 'zh' ? '全部答「是」才适合继续；修改答案会即时更新结论。' : 'Answer all three questions; your result updates as you change an answer.'}
       </p>
@@ -65,7 +68,7 @@ export function DecisionQuiz({ slug, locale, title, questions, readyResult, fall
       <div aria-live="polite" className={result ? 'mt-5 rounded-md border-l-4 border-[color:var(--primary)] bg-background p-4' : undefined}>
         {result && (
           <>
-            <h3 className="mb-2 mt-0 text-base font-semibold">{result.title}</h3>
+            <ResultTitle className="mb-2 mt-0 text-base font-semibold">{result.title}</ResultTitle>
             <p className="m-0 text-sm">{result.body}</p>
           </>
         )}

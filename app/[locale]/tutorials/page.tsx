@@ -1,10 +1,20 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { TutorialCard } from '@/components/tutorial-card';
 import { TutorialsProgress } from '@/components/tutorials-progress';
-import { getAllTutorials, getUIStrings, isValidLocale, getLocales } from '@/lib/content';
+import { ContinueLearning } from '@/components/continue-learning';
+import { LearningPathCard } from '@/components/learning-path-card';
+import {
+  getAllTutorials,
+  getUIStrings,
+  isValidLocale,
+  getLocales,
+  getLearningPaths,
+  getCategories,
+} from '@/lib/content';
 import { buildAlternates } from '@/lib/metadata';
 import type { Locale } from '@/lib/types';
-import { notFound } from 'next/navigation';
 
 export async function generateStaticParams() {
   return getLocales().map((locale) => ({ locale }));
@@ -33,27 +43,75 @@ export default async function TutorialsPage({
 
   const ui = getUIStrings(loc);
   const tutorials = getAllTutorials(loc);
+  const paths = getLearningPaths(loc);
+  const categories = getCategories();
+  const zh = loc === 'zh';
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="text-4xl font-bold mb-2">{ui.list.title}</h1>
-      <p className="text-muted-foreground mb-4">
-        {tutorials.length} {ui.home.stats.tutorials.toLowerCase()}
-      </p>
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <header className="mb-8">
+        <h1 className="mb-2 text-4xl font-bold">{ui.list.title}</h1>
+        <p className="text-muted-foreground">
+          {zh
+            ? '先选一条成果路径，或从完整课程库中挑选一小时能完成的任务。'
+            : 'Choose an outcome path, or pick a one-hour task from the full lesson catalogue.'}
+        </p>
+      </header>
 
-      <TutorialsProgress total={tutorials.length} locale={loc} />
+      <ContinueLearning items={tutorials} locale={loc} />
+      <TutorialsProgress slugs={tutorials.map((tutorial) => tutorial.slug)} locale={loc} />
 
-      <div className="mb-8" />
-
-      {tutorials.length === 0 ? (
-        <p className="text-muted-foreground">{ui.list.no_results}</p>
-      ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tutorials.map((t) => (
-            <TutorialCard key={t.slug} tutorial={t} locale={loc} />
+      <section aria-labelledby="learning-paths-title" className="mb-12">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="learning-paths-title" className="text-2xl font-bold">
+              {zh ? '按成果学习' : 'Learn by outcome'}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {zh ? '按顺序完成课程，每一步都有明确产物。' : 'Follow the lessons in order, with a concrete outcome at each step.'}
+            </p>
+          </div>
+          <span className="text-sm text-muted-foreground">
+            {tutorials.length} {ui.home.stats.tutorials.toLowerCase()}
+          </span>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {paths.map((path) => (
+            <LearningPathCard key={path.id} path={path} locale={loc} />
           ))}
         </div>
-      )}
-    </section>
+      </section>
+
+      <nav aria-label={zh ? '按分类浏览' : 'Browse by category'} className="mb-12 border-y py-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-2 text-sm font-medium">{zh ? '按分类浏览' : 'Browse by category'}</span>
+          {categories.map((category) => (
+            <Link
+              key={category.slug}
+              href={`/${loc}/categories/${category.slug}/`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors hover:bg-muted"
+            >
+              <span aria-hidden>{category.icon}</span>
+              {category.name[loc]}
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      <section aria-labelledby="all-tutorials-title">
+        <h2 id="all-tutorials-title" className="mb-6 text-2xl font-bold">
+          {zh ? '完整课程库' : 'Full lesson catalogue'}
+        </h2>
+        {tutorials.length === 0 ? (
+          <p className="text-muted-foreground">{ui.list.no_results}</p>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {tutorials.map((tutorial) => (
+              <TutorialCard key={tutorial.slug} tutorial={tutorial} locale={loc} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

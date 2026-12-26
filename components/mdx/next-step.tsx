@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTutorialMeta, isTutorialPublishedInLocale } from '@/lib/content';
+import { getTutorialMeta, getUIStrings, isTutorialPublishedInLocale } from '@/lib/content';
 import type { Locale } from '@/lib/types';
 import fs from 'fs';
 import path from 'path';
@@ -48,7 +48,7 @@ export function NextStep({ slug, locale }: { slug: string; locale: Locale }) {
             <div className="text-sm text-muted-foreground mt-1 line-clamp-1">{description}</div>
           )}
         </div>
-        <div className="text-xs text-muted-foreground">{meta.duration} min</div>
+        <div className="text-xs text-muted-foreground">{meta.duration} {getUIStrings(locale).common.min}</div>
       </div>
     </Link>
   );

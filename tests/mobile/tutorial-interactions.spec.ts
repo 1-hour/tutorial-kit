@@ -66,7 +66,7 @@ ins 冷淡风，低饱和度，适合极简桌面
 
 【怎么交付】
 下单后自动发货，你会收到一条网盘链接，
-里面有全部图片，永久有效
+里面有全部图片；下载遇到问题可私信联系我
 
 【版权说明】
 所有图片可个人使用，禁止二次售卖
@@ -80,7 +80,7 @@ ins 冷淡风，低饱和度，适合极简桌面
     ['start-session', 'mkdir weather-cli && cd weather-cli\nclaude'],
     [
       'weather-brief',
-      'Build a Node.js CLI called "weather": takes a city name, fetches current\nconditions from OpenWeatherMap (key will live in .env), and prints a clean,\nemoji-formatted summary. Prefer zero dependencies — use native fetch.\nKeep the code in a few small files. Show me your plan first.',
+      'Build a Node.js CLI called "weather": takes a city name, fetches current\nconditions from OpenWeatherMap (key will live in .env), and prints a clean,\nemoji-formatted summary. Prefer zero dependencies — use native fetch.\nKeep the code in a few small files. Show me your plan first.\nErrors must end with a human-readable message and exit code 1. Provide .env.example and never commit .env.',
     ],
     [
       'project-rules',
@@ -94,7 +94,7 @@ ins 冷淡风，低饱和度，适合极简桌面
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
   }
   await expect(page.locator('[data-testid^="copy-block-claude-code-basics-"]')).toHaveCount(7);
-  const weatherExample = page.locator('article pre').filter({ hasText: '$ weather "San Francisco"' });
+  const weatherExample = page.locator('article pre').filter({ hasText: 'weather "Tokyo"' });
   await expect(weatherExample).toBeVisible();
   expect(await weatherExample.evaluate((element) => element.closest('[data-testid^="copy-block-"]'))).toBeNull();
 });
@@ -120,23 +120,24 @@ test('decision quiz handles incomplete, ready, and each no branch', async ({ pag
   const quiz = page.getByTestId('decision-quiz-xiaohongshu-personal-selling');
   const questions = quiz.getByRole('group');
   await expect(questions).toHaveCount(3);
-  await expect(quiz.getByRole('heading', { level: 3 })).toHaveCount(0);
+  await expect(quiz.getByRole('heading', { level: 3 })).toHaveCount(1);
+  await expect(quiz.getByRole('heading', { level: 4 })).toHaveCount(0);
 
   await questions.nth(0).getByLabel('否', { exact: true }).check();
   await questions.nth(1).getByLabel('是', { exact: true }).check();
   await questions.nth(2).getByLabel('是', { exact: true }).check();
-  await expect(quiz.getByRole('heading', { level: 3 })).toHaveText('先建立持续输出习惯');
+  await expect(quiz.getByRole('heading', { level: 4 })).toHaveText('先建立持续输出习惯');
 
   await questions.nth(0).getByLabel('是', { exact: true }).check();
   await questions.nth(1).getByLabel('否', { exact: true }).check();
-  await expect(quiz.getByRole('heading', { level: 3 })).toHaveText('重新选品，而不是靠营销补救');
+  await expect(quiz.getByRole('heading', { level: 4 })).toHaveText('重新选品，而不是靠营销补救');
 
   await questions.nth(1).getByLabel('是', { exact: true }).check();
   await questions.nth(2).getByLabel('否', { exact: true }).check();
-  await expect(quiz.getByRole('heading', { level: 3 })).toHaveText('先选择更快的变现方式');
+  await expect(quiz.getByRole('heading', { level: 4 })).toHaveText('先选择更快的变现方式');
 
   await questions.nth(2).getByLabel('是', { exact: true }).check();
-  await expect(quiz.getByRole('heading', { level: 3 })).toHaveText('可以小成本跑通第一单');
+  await expect(quiz.getByRole('heading', { level: 4 })).toHaveText('可以小成本验证完整流程');
 });
 
 test('self-test cards support keyboard and independent expansion in both locales', async ({ page }) => {
@@ -155,8 +156,8 @@ test('self-test cards support keyboard and independent expansion in both locales
 
   await page.goto(claudeZhPath);
   await expect(page.locator('details.not-prose')).toHaveCount(3);
-  await expect(page.locator('#permission-check')).toBeVisible();
   await expect(page.locator('#real-run-check')).toBeVisible();
+  await expect(page.locator('#error-path-check')).toBeVisible();
   await expect(page.locator('#project-memory-check')).toBeVisible();
 });
 
@@ -175,9 +176,9 @@ test.describe('JavaScript-disabled static fallback', () => {
     await page.goto(claudeEnPath);
     await expect(page.locator('code').filter({ hasText: 'npm install -g @anthropic-ai/claude-code' }).first()).toBeVisible();
     await expect(page.locator('[data-testid^="copy-block-"] button')).toHaveCount(0);
-    const firstCard = page.locator('#permission-check');
+    const firstCard = page.locator('#real-run-check');
     await firstCard.locator('summary').click();
     await expect(firstCard).toHaveJSProperty('open', true);
-    await expect(firstCard).toContainText('request permission');
+    await expect(firstCard).toContainText('actual API call');
   });
 });

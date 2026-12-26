@@ -17,6 +17,7 @@ import type {
   TutorialSummary,
   UIStrings,
   Roadmap,
+  ResolvedLearningPath,
 } from './types';
 
 /**
@@ -115,12 +116,12 @@ export function getTutorialMeta(slug: string): TutorialMeta | null {
   if (!fs.existsSync(metaPath)) return null;
   const raw = fs.readFileSync(metaPath, 'utf-8');
   const meta = yaml.load(raw) as TutorialMeta;
-  // js-yaml parses unquoted `date: 2026-06-20` into a JS Date. Normalize to
-  // a YYYY-MM-DD string so downstream (metadata, JSON-LD, sort) gets a stable
-  // primitive.
-  if (meta && (meta as unknown as { date: unknown }).date instanceof Date) {
-    const d = (meta as unknown as { date: Date }).date;
-    (meta as unknown as { date: string }).date = d.toISOString().slice(0, 10);
+  // js-yaml parses unquoted ISO dates into JS Dates. Normalize both date fields
+  // so downstream metadata, JSON-LD, sorting, and formatting get stable strings.
+  const dateFields = meta as unknown as { date: unknown; updated?: unknown };
+  for (const key of ['date', 'updated'] as const) {
+    const value = dateFields[key];
+    if (value instanceof Date) dateFields[key] = value.toISOString().slice(0, 10);
   }
   return meta;
 }
@@ -294,6 +295,27 @@ export function getRoadmap(): Roadmap {
   const raw = fs.readFileSync(filePath, 'utf-8');
   roadmapCache = yaml.load(raw) as Roadmap;
   return roadmapCache;
+}
+
+/** Resolve only paths whose complete lesson sequence is published in this locale. */
+export function getLearningPaths(locale: Locale): ResolvedLearningPath[] {
+  const paths = getRoadmap().paths ?? [];
+  const bySlug = new Map(getAllTutorials(locale).map((tutorial) => [tutorial.slug, tutorial]));
+
+  return paths.flatMap((learningPath) => {
+    const tutorials = learningPath.tutorials
+      .map((slug) => bySlug.get(slug))
+      .filter((tutorial): tutorial is TutorialSummary => Boolean(tutorial));
+    if (tutorials.length !== learningPath.tutorials.length || tutorials.length === 0) return [];
+
+    return [{
+      id: learningPath.id,
+      outcome: learningPath.outcome[locale],
+      description: learningPath.description[locale],
+      tutorials,
+      totalDuration: tutorials.reduce((total, tutorial) => total + tutorial.duration, 0),
+    }];
+  });
 }
 
 /**

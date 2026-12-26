@@ -21,15 +21,6 @@ const CATEGORY_BADGE_COLORS: Record<string, string> = {
   orange: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
 };
 
-const CATEGORY_GRADIENT: Record<string, string> = {
-  blue: 'from-blue-500 to-blue-600',
-  purple: 'from-purple-500 to-purple-600',
-  pink: 'from-pink-500 to-pink-600',
-  green: 'from-green-500 to-green-600',
-  cyan: 'from-cyan-500 to-cyan-600',
-  orange: 'from-orange-500 to-orange-600',
-};
-
 export function TutorialCard({
   tutorial,
   locale,
@@ -43,47 +34,39 @@ export function TutorialCard({
   const ui = getUIStrings(locale);
   const color = category?.color || 'blue';
 
-  // Per-tutorial OG image; falls back to gradient+emoji if the file is
-  // missing on production (browser hides broken image via onError → CSS).
-  const coverUrl = `/og/${tutorial.slug}-${locale}.png`;
-
   return (
     <Link
       href={`/${locale}/tutorials/${tutorial.slug}/`}
-      className="block bg-background rounded-xl border overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
+      className="group block h-full rounded-xl border bg-background transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
     >
-      <div
-        className={`relative ${compact ? 'h-28' : 'h-40'} bg-gradient-to-br ${CATEGORY_GRADIENT[color] || CATEGORY_GRADIENT.blue} overflow-hidden`}
-      >
-        {/* Fallback layer: category emoji on gradient. Always renders;
-            visible whenever the cover image is missing / transparent. */}
-        <div className="absolute inset-0 flex items-center justify-center text-5xl pointer-events-none">
-          {category?.icon || '📚'}
+      <div className={compact ? 'p-4' : 'p-5'}>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <span
+            className={`flex h-11 w-11 items-center justify-center rounded-xl text-2xl ${CATEGORY_COLORS[color] || CATEGORY_COLORS.blue}`}
+            aria-hidden="true"
+          >
+            {category?.icon || '📚'}
+          </span>
+          <CompletedBadge slug={tutorial.slug} locale={locale} />
         </div>
-        {/* Cover image (OG) as CSS background. If the file is missing at
-            runtime the browser silently drops it and the emoji shows through.
-            Using background-image avoids Server-Component onError handlers. */}
-        <div
-          className="absolute inset-0 bg-center bg-cover"
-          style={{ backgroundImage: `url('${coverUrl}')` }}
-          aria-hidden="true"
-        />
-      </div>
-      <div className="p-5">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-2">
+        <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           {category && (
-            <span className={`px-2 py-0.5 rounded ${CATEGORY_BADGE_COLORS[color] || CATEGORY_BADGE_COLORS.blue}`}>
+            <span className={`rounded px-2 py-0.5 ${CATEGORY_BADGE_COLORS[color] || CATEGORY_BADGE_COLORS.blue}`}>
               {category.name[locale]}
             </span>
           )}
-          <span>•</span>
           <span>{tutorial.duration} {ui.common.min}</span>
-          <span>•</span>
+          <span aria-hidden="true">·</span>
           <span>{ui.difficulty[tutorial.difficulty]}</span>
-          <CompletedBadge slug={tutorial.slug} locale={locale} />
         </div>
-        <h3 className="font-semibold text-base mb-1.5 leading-snug">{tutorial.title}</h3>
-        <p className="text-sm text-muted-foreground line-clamp-2">{tutorial.description}</p>
+        <h3 className="mb-1.5 text-base font-semibold leading-snug">{tutorial.title}</h3>
+        <p className={`text-sm text-muted-foreground ${compact ? 'line-clamp-1' : 'line-clamp-2'}`}>
+          {tutorial.description}
+        </p>
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[color:var(--primary)]">
+          {locale === 'zh' ? '开始课程' : 'Start lesson'}
+          <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+        </span>
       </div>
     </Link>
   );

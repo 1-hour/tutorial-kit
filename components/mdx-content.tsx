@@ -3,25 +3,31 @@ import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import { TimeBlock, Checkpoint, Answer } from '@/components/mdx/checkpoint';
+import { LessonTask, type LessonTaskProps } from '@/components/mdx/lesson-task';
 import { NextStep } from '@/components/mdx/next-step';
 import { CopyBlock, DecisionQuiz, StepChecklist } from '@/components/mdx/lazy-interactive';
 import type { CopyBlockProps } from '@/components/mdx/copy-block';
 import type { DecisionQuizProps } from '@/components/mdx/decision-quiz';
 import { SelfTestCard } from '@/components/mdx/self-test-card';
 import type { StepChecklistProps } from '@/components/mdx/step-checklist';
+import { getUIStrings } from '@/lib/content';
 import type { Locale } from '@/lib/types';
 
 const INTERACTIVE_PILOTS = new Set(['xiaohongshu-personal-selling', 'claude-code-basics']);
 
-/**
- * Render MDX content with custom components.
- * We inject `locale` into NextStep via a closure so MDX authors don't need to pass it.
- */
+/** Render MDX with localized components while keeping the article server-rendered. */
 export function MDXContent({ source, locale, slug }: { source: string; locale: Locale; slug: string }) {
+  const ui = getUIStrings(locale);
   const components: MDXRemoteProps['components'] = {
-    TimeBlock,
-    Checkpoint,
-    Answer,
+    TimeBlock: function LocalizedTimeBlock(props: React.ComponentProps<typeof TimeBlock>) {
+      return <TimeBlock {...props} minuteLabel={ui.common.min} />;
+    },
+    Checkpoint: function LocalizedCheckpoint(props: React.ComponentProps<typeof Checkpoint>) {
+      return <Checkpoint {...props} label={ui.tutorial.checkpoint} />;
+    },
+    Answer: function LocalizedAnswer(props: React.ComponentProps<typeof Answer>) {
+      return <Answer {...props} label={ui.tutorial.show_answer} />;
+    },
     NextStep: function LocalizedNextStep(props: { slug: string }) {
       return <NextStep slug={props.slug} locale={locale} />;
     },
@@ -34,6 +40,9 @@ export function MDXContent({ source, locale, slug }: { source: string; locale: L
       },
       CopyBlock: function PilotCopyBlock(props: Omit<CopyBlockProps, 'slug' | 'locale'>) {
         return <CopyBlock {...props} slug={slug} locale={locale} />;
+      },
+      LessonTask: function PilotLessonTask(props: Omit<LessonTaskProps, 'locale'>) {
+        return <LessonTask {...props} locale={locale} />;
       },
       SelfTestCard,
     });

@@ -77,8 +77,8 @@ for (const { path, hasCta } of pages) {
 
     if (hasCta) {
       const cta = page.locator('article section a[target="_blank"]').first();
-      await cta.scrollIntoViewIfNeeded();
       await expect(cta).toBeVisible();
+      await cta.scrollIntoViewIfNeeded();
       const ctaBox = await cta.boundingBox();
       expect(ctaBox?.height).toBeGreaterThanOrEqual(44);
       await expect(cta).toHaveAttribute('href', /utm_source=1hour\.guide/);

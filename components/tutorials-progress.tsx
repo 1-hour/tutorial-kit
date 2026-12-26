@@ -1,64 +1,49 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { isCompleted } from './reading-timer';
+import { useMemo } from 'react';
+import {
+  parseReadSlugs,
+  parseSnapshot,
+  parseStepProgress,
+  READ_STORAGE_KEY,
+  stepProgressStorageKey,
+  useLearningSnapshot,
+} from '@/lib/learning-progress';
 
-const STORAGE_KEY = 'tutorial-completed';
+export function TutorialsProgress({ slugs, locale }: { slugs: string[]; locale: string }) {
+  const keys = useMemo(
+    () => [READ_STORAGE_KEY, ...slugs.map(stepProgressStorageKey)],
+    [slugs],
+  );
+  const snapshot = useLearningSnapshot(keys);
+  const values = parseSnapshot(snapshot, keys);
+  const validSlugs = new Set(slugs);
+  const readCount = parseReadSlugs(values[0]).filter((slug) => validSlugs.has(slug)).length;
+  let inProgress = 0;
+  let verified = 0;
 
-function readCompleted(): string[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const list: string[] = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
-}
+  slugs.forEach((slug, index) => {
+    const summary = parseStepProgress(values[index + 1]);
+    if (!summary || summary.done === 0) return;
+    if (summary.done === summary.total) verified += 1;
+    else inProgress += 1;
+  });
 
-/**
- * TutorialsProgress — "learning archive" bar for the tutorials list page.
- * Reads the localStorage completion set written by ReadingTimer and shows
- * how many tutorials the visitor has finished.
- */
-export function TutorialsProgress({
-  total,
-  locale,
-}: {
-  total: number;
-  locale: string;
-}) {
-  const [done, setDone] = useState<number | null>(null);
+  if (readCount === 0 && inProgress === 0 && verified === 0) return null;
 
-  useEffect(() => {
-    setDone(readCompleted().length);
-    const onChange = () => setDone(readCompleted().length);
-    window.addEventListener('storage', onChange);
-    return () => window.removeEventListener('storage', onChange);
-  }, []);
-
-  if (done === null || done === 0 || total === 0) return null;
-
-  const pct = Math.min(100, Math.round((done / total) * 100));
   const zh = locale === 'zh';
-
   return (
-    <div className="mb-8 p-4 rounded-lg border bg-muted/40">
-      <div className="flex items-center justify-between text-sm mb-2">
-        <span className="font-medium">
-          {zh ? '🎯 你的学习进度' : '🎯 Your learning progress'}
-        </span>
-        <span className="text-muted-foreground">
-          {done}/{total} {zh ? '已完成' : 'completed'} · {pct}%
-        </span>
+    <div className="mb-8 rounded-lg border bg-muted/40 p-4" data-testid="tutorials-progress">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium">{zh ? '你的课堂记录' : 'Your classroom record'}</span>
+        <span className="text-xs text-muted-foreground">{zh ? '仅保存在本机' : 'Saved only on this device'}</span>
       </div>
-      <div className="h-2 rounded-full bg-background overflow-hidden border">
-        <div
-          className="h-full rounded-full"
-          style={{
-            width: `${pct}%`,
-            background: 'linear-gradient(90deg, var(--primary) 0%, var(--primary-gradient-end) 100%)',
-          }}
-        />
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        <span>{zh ? `已阅读 ${readCount} 篇` : `${readCount} read`}</span>
+        <span>{zh ? `进行中 ${inProgress} 门` : `${inProgress} in progress`}</span>
+        <span className={verified > 0 ? 'font-medium text-green-700 dark:text-green-300' : undefined}>
+          {zh ? `成果已验收 ${verified} 门` : `${verified} self-verified`}
+        </span>
       </div>
     </div>
   );

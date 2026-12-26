@@ -199,7 +199,23 @@ export interface RoadmapLayer {
   emphasis?: 'deep' | 'core' | 'side';
 }
 
+export interface RoadmapPath {
+  id: string;
+  outcome: Record<Locale, string>;
+  description: Record<Locale, string>;
+  tutorials: string[];
+}
+
+export interface ResolvedLearningPath {
+  id: string;
+  outcome: string;
+  description: string;
+  tutorials: TutorialSummary[];
+  totalDuration: number;
+}
+
 export interface Roadmap {
+  paths?: RoadmapPath[];
   layers: RoadmapLayer[];
 }
 

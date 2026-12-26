@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
+import { zhCN } from 'date-fns/locale';
 import {
   getTutorial,
   getAllTutorialSlugs,
@@ -11,7 +12,6 @@ import {
   getSiteConfig,
   isValidLocale,
   isTutorialPublishedInLocale,
-  getTutorialAvailableLocales,
   getLocales,
 } from '@/lib/content';
 import { buildAlternates } from '@/lib/metadata';
@@ -110,7 +110,11 @@ export default async function TutorialPage({
   const color = category?.color || 'blue';
   const fmt = (d: string) => {
     try {
-      return format(new Date(d), 'MMM d, yyyy');
+      const date = parseISO(d);
+      if (Number.isNaN(date.getTime())) return d;
+      return loc === 'zh'
+        ? format(date, 'yyyy年M月d日', { locale: zhCN })
+        : format(date, 'MMM d, yyyy');
     } catch {
       return d;
     }
@@ -163,7 +167,6 @@ export default async function TutorialPage({
         />
       ))}
       <ReadingProgress />
-      <ReadingTimer slug={slug} duration={tut.meta.duration} locale={loc} />
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <Link
           href={`/${loc}/tutorials/`}
@@ -208,16 +211,17 @@ export default async function TutorialPage({
           </h1>
           <p className="text-xl text-muted-foreground">{tut.frontmatter.description}</p>
 
-          {/* Tags */}
+          {/* Tags stay secondary on small screens. */}
           {tut.meta.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-4">
-              {tut.meta.tags.map((tag) => (
+            <div className="mt-4 hidden flex-wrap gap-2 sm:flex">
+              {tut.meta.tags.slice(0, 3).map((tag) => (
                 <span key={tag} className="px-2 py-1 text-xs rounded bg-muted text-muted-foreground">
                   #{tag}
                 </span>
               ))}
             </div>
           )}
+          <ReadingTimer slug={slug} duration={tut.meta.duration} locale={loc} />
         </header>
 
         {/* Body */}

@@ -55,7 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
 
     // Static pages
-    for (const path of ['tutorials', 'categories', 'about']) {
+    for (const path of ['tutorials', 'categories', 'roadmap', 'about']) {
       entries.push({
         url: `${baseUrl}/${locale}/${path}/`,
         lastModified: now,
