@@ -2,8 +2,10 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { TutorialCard } from '@/components/tutorial-card';
+import { ClassroomPreview } from '@/components/classroom-preview';
 import { ContinueLearning } from '@/components/continue-learning';
 import { LearningPathCard } from '@/components/learning-path-card';
+import { buttonClasses } from '@/components/ui/button-classes';
 import {
   getAllTutorials,
   getUIStrings,
@@ -76,7 +78,7 @@ export default async function HomePage({
         altiBadge: 'NEW',
       };
 
-  const featureKeys = ['timeboxed', 'outcome', 'checkpoint', 'beginner', 'nextsteps', 'bonus'];
+  const featureKeys = ['timeboxed', 'outcome', 'checkpoint'];
 
   return (
     <>
@@ -93,17 +95,14 @@ export default async function HomePage({
         <div className="flex flex-col justify-center gap-4 sm:flex-row">
           <Link
             href={startHref}
-            className="inline-flex min-h-12 items-center justify-center rounded-lg px-6 py-3 font-medium text-white transition-opacity hover:opacity-90"
-            style={{
-              background: 'linear-gradient(135deg, var(--primary) 0%, var(--primary-gradient-end) 100%)',
-            }}
+            className={buttonClasses({ className: 'px-6 py-3 text-base' })}
           >
             {ui.home.cta_start}
-            <span className="ml-1.5" aria-hidden>→</span>
+            <span aria-hidden>→</span>
           </Link>
           <Link
             href={`/${loc}/tutorials/`}
-            className="inline-flex min-h-12 items-center justify-center rounded-lg border px-6 py-3 font-medium transition-colors hover:bg-muted"
+            className={buttonClasses({ variant: 'secondary', className: 'px-6 py-3 text-base' })}
           >
             {ui.home.cta_browse}
           </Link>
@@ -114,8 +113,10 @@ export default async function HomePage({
         <ContinueLearning items={allTutorials} locale={loc} />
       </div>
 
+      <ClassroomPreview locale={loc} />
+
       {/* Outcome paths replace the abstract layer teaser. */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -166,7 +167,7 @@ export default async function HomePage({
       <section className="mx-auto max-w-6xl border-y px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
           <div>
-            <div className="gradient-text text-3xl font-bold">{allTutorials.length}+</div>
+            <div className="gradient-text text-3xl font-bold">{allTutorials.length}</div>
             <div className="mt-1 text-sm text-muted-foreground">{ui.home.stats.tutorials}</div>
           </div>
           <div>
@@ -219,7 +220,17 @@ export default async function HomePage({
             </div>
             <div className="grid gap-6 md:grid-cols-3">
               {tutorials.map((tutorial) => (
-                <TutorialCard key={tutorial.slug} tutorial={tutorial} locale={loc} />
+                <TutorialCard
+                  key={tutorial.slug}
+                  tutorial={tutorial}
+                  locale={loc}
+                  category={categories.find((category) => category.slug === tutorial.category)}
+                  labels={{
+                    minutes: ui.common.min,
+                    difficulty: ui.difficulty[tutorial.difficulty],
+                    start: ui.catalog.start_lesson,
+                  }}
+                />
               ))}
             </div>
           </div>

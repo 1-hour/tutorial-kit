@@ -142,7 +142,7 @@ test('decision quiz handles incomplete, ready, and each no branch', async ({ pag
 
 test('self-test cards support keyboard and independent expansion in both locales', async ({ page }) => {
   await page.goto(claudeEnPath);
-  const cards = page.locator('details.not-prose');
+  const cards = page.locator('#real-run-check, #error-path-check, #project-memory-check');
   await expect(cards).toHaveCount(3);
   const firstSummary = cards.nth(0).locator('summary');
   await firstSummary.focus();
@@ -155,7 +155,7 @@ test('self-test cards support keyboard and independent expansion in both locales
   await expect(cards.nth(0)).toHaveJSProperty('open', false);
 
   await page.goto(claudeZhPath);
-  await expect(page.locator('details.not-prose')).toHaveCount(3);
+  await expect(page.locator('#real-run-check, #error-path-check, #project-memory-check')).toHaveCount(3);
   await expect(page.locator('#real-run-check')).toBeVisible();
   await expect(page.locator('#error-path-check')).toBeVisible();
   await expect(page.locator('#project-memory-check')).toBeVisible();

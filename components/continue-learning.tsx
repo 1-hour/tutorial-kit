@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { buttonClasses } from '@/components/ui/button-classes';
 import { trackLessonEvent } from '@/lib/lesson-analytics';
 import {
   LAST_TUTORIAL_STORAGE_KEY,
@@ -57,7 +58,7 @@ export function ContinueLearning({ items, locale }: { items: ContinueLearningIte
         <Link
           href={`/${locale}/tutorials/${item.slug}/`}
           onClick={() => trackLessonEvent('lesson_resume', { tutorial_slug: item.slug, locale })}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          className={buttonClasses({ className: 'shrink-0 px-4' })}
         >
           {zh ? '继续课程 →' : 'Resume lesson →'}
         </Link>

@@ -11,6 +11,7 @@ import type { DecisionQuizProps } from '@/components/mdx/decision-quiz';
 import { SelfTestCard } from '@/components/mdx/self-test-card';
 import type { StepChecklistProps } from '@/components/mdx/step-checklist';
 import { getUIStrings } from '@/lib/content';
+import { getLessonStructure } from '@/lib/lesson-structure';
 import type { Locale } from '@/lib/types';
 
 const INTERACTIVE_PILOTS = new Set(['xiaohongshu-personal-selling', 'claude-code-basics']);
@@ -18,6 +19,7 @@ const INTERACTIVE_PILOTS = new Set(['xiaohongshu-personal-selling', 'claude-code
 /** Render MDX with localized components while keeping the article server-rendered. */
 export function MDXContent({ source, locale, slug }: { source: string; locale: Locale; slug: string }) {
   const ui = getUIStrings(locale);
+  const lessonStructure = INTERACTIVE_PILOTS.has(slug) ? getLessonStructure(source) : null;
   const components: MDXRemoteProps['components'] = {
     TimeBlock: function LocalizedTimeBlock(props: React.ComponentProps<typeof TimeBlock>) {
       return <TimeBlock {...props} minuteLabel={ui.common.min} />;
@@ -41,8 +43,17 @@ export function MDXContent({ source, locale, slug }: { source: string; locale: L
       CopyBlock: function PilotCopyBlock(props: Omit<CopyBlockProps, 'slug' | 'locale'>) {
         return <CopyBlock {...props} slug={slug} locale={locale} />;
       },
-      LessonTask: function PilotLessonTask(props: Omit<LessonTaskProps, 'locale'>) {
-        return <LessonTask {...props} locale={locale} />;
+      LessonTask: function PilotLessonTask(props: Omit<LessonTaskProps, 'locale' | 'lessonSlug' | 'tasks' | 'taskIndex'>) {
+        const taskIndex = lessonStructure?.tasks.findIndex((task) => task.id === props.id) ?? -1;
+        return (
+          <LessonTask
+            {...props}
+            locale={locale}
+            lessonSlug={slug}
+            tasks={lessonStructure?.tasks}
+            taskIndex={taskIndex >= 0 ? taskIndex : undefined}
+          />
+        );
       },
       SelfTestCard,
     });

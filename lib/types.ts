@@ -6,6 +6,8 @@ export type Locale = 'en' | 'zh';
 
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
+export type LearningStatus = 'verified' | 'in_progress' | 'read' | 'not_started';
+
 export type TranslationStatus = 'published' | 'draft' | 'missing';
 
 /**
@@ -144,6 +146,20 @@ export interface UIStrings {
       categories: string;
       free: string;
     };
+    classroom: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      lesson_position: string;
+      timeline: string;
+      task: string;
+      action: string;
+      input: string;
+      output: string;
+      verification_label: string;
+      verification_description: string;
+      cta: string;
+    };
   };
   features: Record<string, { title: string; description: string }>;
   tutorial: {
@@ -171,6 +187,23 @@ export interface UIStrings {
     filter_difficulty: string;
     filter_duration: string;
     no_results: string;
+  };
+  catalog: {
+    search_label: string;
+    search_placeholder: string;
+    category_label: string;
+    difficulty_label: string;
+    status_label: string;
+    status_help: string;
+    all_categories: string;
+    all_difficulties: string;
+    all_statuses: string;
+    status: Record<LearningStatus, string>;
+    showing: string;
+    load_more: string;
+    no_results: string;
+    reset_filters: string;
+    start_lesson: string;
   };
   difficulty: Record<Difficulty, string>;
   footer: {

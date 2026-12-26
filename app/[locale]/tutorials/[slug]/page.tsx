@@ -19,6 +19,8 @@ import { ReadingProgress } from '@/components/reading-progress';
 import { ReadingTimer } from '@/components/reading-timer';
 import { MDXContent } from '@/components/mdx-content';
 import { RelatedAndCTA } from '@/components/related-and-cta';
+import { LessonStepNavigation } from '@/components/mdx/lazy-interactive';
+import { getLessonStructure } from '@/lib/lesson-structure';
 import type { Locale } from '@/lib/types';
 
 export async function generateStaticParams() {
@@ -122,11 +124,9 @@ export default async function TutorialPage({
   const dateFormatted = fmt(tut.meta.date);
   const updatedFormatted = tut.meta.updated ? fmt(tut.meta.updated) : null;
 
-  // HowTo steps from the MDX TimeBlock titles (deterministic, build-time).
-  const howToSteps = Array.from(
-    tut.content.matchAll(/<TimeBlock[^>]*title="([^"]+)"/g),
-    (m) => m[1] as string,
-  );
+  const isInteractivePilot = slug === 'xiaohongshu-personal-selling' || slug === 'claude-code-basics';
+  const lessonStructure = getLessonStructure(tut.content);
+  const howToSteps = lessonStructure.timeBlocks;
 
   const jsonLd: Array<Record<string, unknown>> = [
     {
@@ -167,7 +167,7 @@ export default async function TutorialPage({
         />
       ))}
       <ReadingProgress />
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <article className={`${isInteractivePilot ? 'max-w-6xl' : 'max-w-4xl'} mx-auto px-4 py-10 sm:px-6 sm:py-12 lg:px-8`}>
         <Link
           href={`/${loc}/tutorials/`}
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6"
@@ -206,10 +206,10 @@ export default async function TutorialPage({
               )}
             </span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4 leading-tight">
+          <h1 className="mb-4 text-3xl font-bold leading-tight sm:text-5xl">
             {tut.frontmatter.title}
           </h1>
-          <p className="text-xl text-muted-foreground">{tut.frontmatter.description}</p>
+          <p className="text-lg text-muted-foreground sm:text-xl">{tut.frontmatter.description}</p>
 
           {/* Tags stay secondary on small screens. */}
           {tut.meta.tags.length > 0 && (
@@ -224,22 +224,43 @@ export default async function TutorialPage({
           <ReadingTimer slug={slug} duration={tut.meta.duration} locale={loc} />
         </header>
 
-        {/* Body */}
-        <div className="prose prose-lg dark:prose-invert max-w-none">
-          <MDXContent source={tut.content} locale={loc} slug={slug} />
-        </div>
+        {isInteractivePilot && lessonStructure.tasks.length > 0 && (
+          <LessonStepNavigation
+            slug={slug}
+            locale={loc}
+            tasks={lessonStructure.tasks}
+            variant="mobile"
+          />
+        )}
 
-        {/* Related tutorials + product CTA (mapped in content/cta.yaml) */}
-        <RelatedAndCTA slug={slug} locale={loc} category={tut.meta.category} />
+        <div className={isInteractivePilot ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10' : undefined}>
+          <div className="min-w-0">
+            {/* Body */}
+            <div className="prose prose-lg dark:prose-invert max-w-none">
+              <MDXContent source={tut.content} locale={loc} slug={slug} />
+            </div>
 
-        {/* Footer */}
-        <div className="mt-16 pt-8 border-t">
-          <Link
-            href={`/${loc}/tutorials/`}
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            ← {ui.tutorial.back_to_list}
-          </Link>
+            {/* Related tutorials + product CTA (mapped in content/cta.yaml) */}
+            <RelatedAndCTA slug={slug} locale={loc} category={tut.meta.category} />
+
+            {/* Footer */}
+            <div className="mt-16 pt-8 border-t">
+              <Link
+                href={`/${loc}/tutorials/`}
+                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+              >
+                ← {ui.tutorial.back_to_list}
+              </Link>
+            </div>
+          </div>
+          {isInteractivePilot && lessonStructure.tasks.length > 0 && (
+            <LessonStepNavigation
+              slug={slug}
+              locale={loc}
+              tasks={lessonStructure.tasks}
+              variant="desktop"
+            />
+          )}
         </div>
       </article>
     </>

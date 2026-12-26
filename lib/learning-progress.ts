@@ -1,16 +1,27 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { lessonElapsedSeconds, trackLessonEvent } from '@/lib/lesson-analytics';
+import type { Locale } from '@/lib/types';
 
 export const READ_STORAGE_KEY = 'tutorial-completed';
 export const LAST_TUTORIAL_STORAGE_KEY = '1hour-guide:last-tutorial:v1';
 const LEARNING_EVENT = '1hour-guide:learning-progress';
+const CHECKLIST_EVENT = '1hour-guide:step-checklist';
 const memoryRaw = new Map<string, string>();
+
+export type LessonStep = {
+  id: string;
+};
 
 export type StepProgress = {
   done: number;
   total: number;
 };
+
+export function stepChecklistStorageKey(slug: string) {
+  return `1hour-guide:step-checklist:v1:${slug}`;
+}
 
 export function stepProgressStorageKey(slug: string) {
   return `1hour-guide:step-progress:v1:${slug}`;
@@ -38,6 +49,9 @@ function writeRaw(key: string, value: string) {
     // Keep the in-memory value when browser storage is unavailable.
   }
   window.dispatchEvent(new CustomEvent(LEARNING_EVENT, { detail: key }));
+  if (key.startsWith('1hour-guide:step-checklist:')) {
+    window.dispatchEvent(new CustomEvent(CHECKLIST_EVENT, { detail: key }));
+  }
 }
 
 function subscribe(onChange: () => void) {
@@ -46,6 +60,7 @@ function subscribe(onChange: () => void) {
       event.key === null ||
       event.key === READ_STORAGE_KEY ||
       event.key === LAST_TUTORIAL_STORAGE_KEY ||
+      event.key?.startsWith('1hour-guide:step-checklist:') ||
       event.key?.startsWith('1hour-guide:step-progress:') ||
       event.key?.startsWith('1hour-guide:lesson-started-at:')
     ) {
@@ -54,9 +69,11 @@ function subscribe(onChange: () => void) {
   };
   window.addEventListener('storage', onStorage);
   window.addEventListener(LEARNING_EVENT, onChange);
+  window.addEventListener(CHECKLIST_EVENT, onChange);
   return () => {
     window.removeEventListener('storage', onStorage);
     window.removeEventListener(LEARNING_EVENT, onChange);
+    window.removeEventListener(CHECKLIST_EVENT, onChange);
   };
 }
 
@@ -116,6 +133,65 @@ export function parseStepProgress(raw: string | null): StepProgress | null {
   } catch {
     return null;
   }
+}
+
+export function parseLessonSteps(raw: string | null, items: readonly LessonStep[]): string[] {
+  if (!raw) return [];
+  try {
+    const saved: unknown = JSON.parse(raw);
+    if (!Array.isArray(saved)) return [];
+    const validIds = new Set(items.map((item) => item.id));
+    return [...new Set(saved.filter((id): id is string => typeof id === 'string' && validIds.has(id)))];
+  } catch {
+    return [];
+  }
+}
+
+export function useLessonSteps(slug: string, items: readonly LessonStep[]) {
+  const keys = useMemo(() => [stepChecklistStorageKey(slug)], [slug]);
+  const snapshot = useLearningSnapshot(keys);
+  return useMemo(
+    () => parseLessonSteps(parseSnapshot(snapshot, keys)[0], items),
+    [items, keys, snapshot],
+  );
+}
+
+/** Complete from a task or toggle from the checklist. Repeated completions are no-ops. */
+export function setLessonStepComplete(
+  slug: string,
+  locale: Locale,
+  items: readonly LessonStep[],
+  id: string,
+  complete: boolean,
+) {
+  if (!items.some((item) => item.id === id)) return false;
+  const storageKey = stepChecklistStorageKey(slug);
+  const completed = parseLessonSteps(readRaw(storageKey), items);
+  const checking = complete && !completed.includes(id);
+  const unchecking = !complete && completed.includes(id);
+  if (!checking && !unchecking) return false;
+
+  const next = checking ? [...completed, id] : completed.filter((item) => item !== id);
+  const start = beginLesson(slug, completed.length > 0);
+  writeRaw(storageKey, JSON.stringify(next));
+
+  if (start.isNew && start.startedAt) {
+    trackLessonEvent('lesson_start', { tutorial_slug: slug, locale });
+  }
+  if (checking) {
+    trackLessonEvent('lesson_step_completed', { tutorial_slug: slug, locale, step_id: id });
+  }
+  if (completed.length < items.length && next.length === items.length) {
+    trackLessonEvent('lesson_outcome_self_verified', {
+      tutorial_slug: slug,
+      locale,
+      step_id: 'outcome-verified',
+      ...(start.startedAt
+        ? { elapsed_seconds: lessonElapsedSeconds(start.startedAt) }
+        : {}),
+    });
+  }
+  return true;
 }
 
 export function markRead(slug: string) {

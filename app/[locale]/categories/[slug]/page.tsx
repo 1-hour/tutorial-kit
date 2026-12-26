@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { TutorialCard } from '@/components/tutorial-card';
+import { TutorialCatalog } from '@/components/tutorial-catalog';
 import {
   getCategories,
   getCategoryBySlug,
@@ -74,15 +74,16 @@ export default async function CategoryPage({
         </div>
       </div>
 
-      {tutorials.length === 0 ? (
-        <p className="text-muted-foreground">{ui.list.no_results}</p>
-      ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tutorials.map((t) => (
-            <TutorialCard key={t.slug} tutorial={t} locale={loc} />
-          ))}
-        </div>
-      )}
+      <TutorialCatalog
+        items={tutorials.map((tutorial) => ({ tutorial, categoryDetails: category }))}
+        categories={[category]}
+        locale={loc}
+        labels={ui.catalog}
+        difficultyLabels={ui.difficulty}
+        minLabel={ui.common.min}
+        initialCategory={slug}
+        categoryLocked
+      />
     </section>
   );
 }

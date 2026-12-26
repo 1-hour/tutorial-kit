@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { TutorialCard } from '@/components/tutorial-card';
+import { TutorialCatalog } from '@/components/tutorial-catalog';
 import { TutorialsProgress } from '@/components/tutorials-progress';
 import { ContinueLearning } from '@/components/continue-learning';
 import { LearningPathCard } from '@/components/learning-path-card';
@@ -102,15 +102,17 @@ export default async function TutorialsPage({
         <h2 id="all-tutorials-title" className="mb-6 text-2xl font-bold">
           {zh ? '完整课程库' : 'Full lesson catalogue'}
         </h2>
-        {tutorials.length === 0 ? (
-          <p className="text-muted-foreground">{ui.list.no_results}</p>
-        ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {tutorials.map((tutorial) => (
-              <TutorialCard key={tutorial.slug} tutorial={tutorial} locale={loc} />
-            ))}
-          </div>
-        )}
+        <TutorialCatalog
+          items={tutorials.map((tutorial) => ({
+            tutorial,
+            categoryDetails: categories.find((category) => category.slug === tutorial.category),
+          }))}
+          categories={categories}
+          locale={loc}
+          labels={ui.catalog}
+          difficultyLabels={ui.difficulty}
+          minLabel={ui.common.min}
+        />
       </section>
     </div>
   );

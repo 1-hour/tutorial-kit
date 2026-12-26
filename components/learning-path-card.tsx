@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonClasses } from '@/components/ui/button-classes';
 import { getUIStrings } from '@/lib/content';
 import type { Locale, ResolvedLearningPath } from '@/lib/types';
 
@@ -39,7 +40,7 @@ export function LearningPathCard({
             <div className="min-w-0 flex-1">
               <Link
                 href={`/${locale}/tutorials/${tutorial.slug}/`}
-                className="inline-flex min-h-8 items-center text-sm font-medium leading-snug hover:text-[color:var(--primary)] hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-medium leading-snug hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {tutorial.title}
               </Link>
@@ -53,7 +54,7 @@ export function LearningPathCard({
 
       <Link
         href={`/${locale}/tutorials/${first.slug}/`}
-        className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90"
+        className={buttonClasses({ className: 'mt-6 px-4' })}
       >
         {zh ? '从第一课开始' : 'Start the first lesson'}
         <span className="ml-1.5" aria-hidden>→</span>

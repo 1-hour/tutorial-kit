@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { getCategoryBySlug, getUIStrings } from '@/lib/content';
 import { CompletedBadge } from './completed-badge';
-import type { Locale, TutorialSummary } from '@/lib/types';
+import type { Category, Locale, TutorialSummary } from '@/lib/types';
 
 const CATEGORY_COLORS: Record<string, string> = {
   blue: 'bg-blue-500',
@@ -21,22 +20,31 @@ const CATEGORY_BADGE_COLORS: Record<string, string> = {
   orange: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
 };
 
+export interface TutorialCardLabels {
+  minutes: string;
+  difficulty: string;
+  start: string;
+}
+
 export function TutorialCard({
   tutorial,
   locale,
+  category,
+  labels,
   compact = false,
 }: {
   tutorial: TutorialSummary;
   locale: Locale;
+  category?: Category;
+  labels: TutorialCardLabels;
   compact?: boolean;
 }) {
-  const category = getCategoryBySlug(tutorial.category);
-  const ui = getUIStrings(locale);
   const color = category?.color || 'blue';
 
   return (
     <Link
       href={`/${locale}/tutorials/${tutorial.slug}/`}
+      data-tutorial-slug={tutorial.slug}
       className="group block h-full rounded-xl border bg-background transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
     >
       <div className={compact ? 'p-4' : 'p-5'}>
@@ -55,16 +63,16 @@ export function TutorialCard({
               {category.name[locale]}
             </span>
           )}
-          <span>{tutorial.duration} {ui.common.min}</span>
+          <span>{tutorial.duration} {labels.minutes}</span>
           <span aria-hidden="true">·</span>
-          <span>{ui.difficulty[tutorial.difficulty]}</span>
+          <span>{labels.difficulty}</span>
         </div>
         <h3 className="mb-1.5 text-base font-semibold leading-snug">{tutorial.title}</h3>
         <p className={`text-sm text-muted-foreground ${compact ? 'line-clamp-1' : 'line-clamp-2'}`}>
           {tutorial.description}
         </p>
         <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[color:var(--primary)]">
-          {locale === 'zh' ? '开始课程' : 'Start lesson'}
+          {labels.start}
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
         </span>
       </div>

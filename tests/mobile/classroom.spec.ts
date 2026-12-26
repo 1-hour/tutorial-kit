@@ -219,6 +219,77 @@ test('pilot task anchors, quiz placement, and HowTo schemas match the lesson str
   await expect(page.locator('article section[id^="task-"]')).toHaveCount(0);
 });
 
+test('task controls complete idempotently, follow real anchors, and keep all progress in sync', async ({ page }) => {
+  await page.addInitScript(() => {
+    const target = window as unknown as { __lessonEvents: AnalyticsEvent[] };
+    target.__lessonEvents = [];
+    Object.defineProperty(target, 'gtag', {
+      configurable: false,
+      writable: false,
+      value: (...args: unknown[]) => target.__lessonEvents.push(args as AnalyticsEvent),
+    });
+  });
+  await page.goto(claudeEnPath);
+  const checklist = page.getByTestId('step-checklist-claude-code-basics');
+  const tasks = ['install', 'first-session', 'iterate', 'project-rules', 'verify-cli', 'outcome-verified'];
+
+  for (let index = 0; index < tasks.length; index += 1) {
+    const id = tasks[index];
+    await page.getByTestId(`complete-task-${id}`).click();
+    if (index < tasks.length - 1) {
+      const nextId = tasks[index + 1];
+      await expect(page).toHaveURL(new RegExp(`#task-${nextId}$`));
+      await expect(page.locator(`#task-${nextId}-title`)).toBeFocused();
+    } else {
+      await expect(page).toHaveURL(/#lesson-checklist$/);
+      await expect(checklist).toBeFocused();
+    }
+    await expect(checklist.getByRole('checkbox').nth(index)).toBeChecked();
+  }
+  await expect(page.getByTestId('lesson-status')).toContainText('Outcome self-verified');
+  await expect(checklist.getByRole('progressbar')).toHaveAttribute('value', '6');
+
+  await page.getByTestId('complete-task-outcome-verified').click();
+  const events = await page.evaluate(() => (window as unknown as { __lessonEvents: AnalyticsEvent[] }).__lessonEvents);
+  expect(events.filter((event) => event[1] === 'lesson_start')).toHaveLength(1);
+  expect(events.filter((event) => event[1] === 'lesson_step_completed')).toHaveLength(6);
+  expect(events.filter((event) => event[1] === 'lesson_outcome_self_verified')).toHaveLength(1);
+
+  await checklist.getByRole('checkbox').first().uncheck();
+  await expect(page.getByTestId('lesson-status')).toContainText('In progress 5/6');
+  await expect(checklist.getByRole('progressbar')).toHaveAttribute('value', '5');
+});
+
+test('task controls and checklist share the same in-memory fallback when storage is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Storage blocked', 'SecurityError');
+    };
+  });
+  await page.goto(claudeEnPath);
+  await page.getByTestId('complete-task-install').click();
+  await expect(page.getByTestId('step-checklist-claude-code-basics').getByRole('checkbox').first()).toBeChecked();
+  await expect(page.getByTestId('lesson-status')).toContainText('In progress 1/6');
+  const summary = await page.evaluate(() => localStorage.getItem('1hour-guide:step-progress:v1:claude-code-basics'));
+  expect(summary).toBeNull();
+});
+
+test('step navigation exposes current position without completing on scroll', async ({ page }, testInfo) => {
+  await page.goto(claudeZhPath);
+  const desktop = (testInfo.project.use.viewport?.width ?? 390) >= 1024;
+  const navigation = page.getByTestId(desktop ? 'desktop-lesson-navigation' : 'mobile-lesson-navigation');
+  await expect(navigation).toBeVisible();
+  if (!desktop) await navigation.locator('summary').click();
+  const target = page.getByTestId(`${desktop ? 'desktop' : 'mobile'}-step-iterate`);
+  await target.click();
+  await expect(page).toHaveURL(/#task-iterate$/);
+  await expect(target).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('step-checklist-claude-code-basics').getByRole('progressbar')).toHaveAttribute('value', '0');
+  await page.goto('/zh/tutorials/xiaohongshu-launch/');
+  await expect(page.locator('[data-testid^="complete-task-"]')).toHaveCount(0);
+  await expect(page.getByTestId('desktop-lesson-navigation')).toHaveCount(0);
+});
+
 test('outcome paths are complete, shared, localized, and included in the sitemap', async ({ page }) => {
   for (const [locale, pathCount] of [['zh', 3], ['en', 2]] as const) {
     const courseLinks = new Set<string>();
@@ -276,6 +347,20 @@ test.describe('JavaScript-disabled classroom fallback', () => {
     await firstTaskLink.click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.locator(`article section[id="${href?.slice(1)}"]`)).toBeVisible();
+
+    const lessonNavigation = page.getByTestId(
+      (testInfo.project.use.viewport?.width ?? 390) >= 1024
+        ? 'desktop-lesson-navigation'
+        : 'mobile-lesson-navigation',
+    );
+    await expect(lessonNavigation).toBeVisible();
+    if ((testInfo.project.use.viewport?.width ?? 390) < 1024) {
+      await lessonNavigation.locator('summary').click();
+      await expect(lessonNavigation).toHaveJSProperty('open', true);
+    }
+    await page.getByTestId('complete-task-fit-check').click();
+    await expect(page).toHaveURL(/#task-choose-product$/);
+    expect(await page.evaluate(() => localStorage.getItem('1hour-guide:step-checklist:v1:xiaohongshu-personal-selling'))).toBeNull();
 
     await page.goto('/zh/tutorials/xiaohongshu-launch/');
     const answer = page.locator('article details').filter({ has: page.locator('summary', { hasText: '查看答案' }) }).first();
