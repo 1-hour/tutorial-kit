@@ -1,3 +1,4 @@
+import { CodexChallenge } from '@/components/codex-challenge';
 import { LearnWithAI } from '@/components/learn-with-ai';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -244,6 +245,7 @@ export default async function TutorialPage({
               <MDXContent source={tut.content} locale={loc} slug={slug} />
             </div>
 
+            {slug === 'codex-cli-basics' && <CodexChallenge zh={loc === 'zh'} />}
             {/* Related tutorials + product CTA (mapped in content/cta.yaml) */}
             <RelatedAndCTA slug={slug} locale={loc} category={tut.meta.category} />
 
