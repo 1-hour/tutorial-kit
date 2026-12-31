@@ -1,3 +1,4 @@
+import { LearnWithAI } from '@/components/learn-with-ai';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -220,6 +221,9 @@ export default async function TutorialPage({
                 </span>
               ))}
             </div>
+          )}
+          {/^(claude-code-basics|codex-cli(?:-basics)?)$/.test(slug) && (
+            <LearnWithAI locale={loc} title={tut.frontmatter.title} guide={`${site.url.replace(/\/$/, '')}/agents/${slug}.${loc}.json`} />
           )}
           <ReadingTimer title={tut.frontmatter.title} slug={slug} duration={tut.meta.duration} locale={loc} />
         </header>
