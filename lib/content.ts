@@ -212,6 +212,7 @@ export function getAllTutorials(locale: Locale): TutorialSummary[] {
       title: fm.title,
       description: fm.description,
       hasChallenge: fm.challenge !== undefined,
+        report: fm.challenge && { version: fm.challenge.version, total: fm.challenge.checks.length },
       locale,
       availableLocales: getTutorialAvailableLocales(meta),
     });

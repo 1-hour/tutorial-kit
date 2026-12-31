@@ -115,6 +115,7 @@ export interface Tutorial {
  */
 export interface TutorialSummary {
   hasChallenge?: boolean;
+        report?: { version: number | string; total: number };
   slug: string;
   category: string;
   difficulty: Difficulty;

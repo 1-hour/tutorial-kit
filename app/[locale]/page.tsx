@@ -1,3 +1,4 @@
+import { LearningReport } from '@/components/learning-report';
 import { HomeSearch } from '@/components/home-search';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -122,6 +123,7 @@ export default async function HomePage({
 
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
         <ContinueLearning items={allTutorials} locale={loc} />
+        <LearningReport items={allTutorials} locale={loc} />
       </div>
 
       <ClassroomPreview locale={loc} />
