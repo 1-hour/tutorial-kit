@@ -1,4 +1,4 @@
-import { CodexChallenge } from '@/components/codex-challenge';
+import { CourseChallenge } from '@/components/course-challenge';
 import { LearnWithAI } from '@/components/learn-with-ai';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -223,7 +223,7 @@ export default async function TutorialPage({
               ))}
             </div>
           )}
-          {/^(claude-code-basics|codex-cli(?:-basics)?)$/.test(slug) && (
+          {(tut.frontmatter.challenge || /^(claude-code-basics|codex-cli(?:-basics)?)$/.test(slug)) && (
             <LearnWithAI locale={loc} title={tut.frontmatter.title} guide={`${site.url.replace(/\/$/, '')}/agents/${slug}.${loc}.json`} />
           )}
           <ReadingTimer title={tut.frontmatter.title} slug={slug} duration={tut.meta.duration} locale={loc} />
@@ -245,7 +245,7 @@ export default async function TutorialPage({
               <MDXContent source={tut.content} locale={loc} slug={slug} />
             </div>
 
-            {slug === 'codex-cli-basics' && <CodexChallenge zh={loc === 'zh'} />}
+            {tut.frontmatter.challenge && <CourseChallenge key={slug} slug={slug} challenge={tut.frontmatter.challenge} zh={loc === 'zh'} />}
             {/* Related tutorials + product CTA (mapped in content/cta.yaml) */}
             <RelatedAndCTA slug={slug} locale={loc} category={tut.meta.category} />
 

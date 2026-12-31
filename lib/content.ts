@@ -163,6 +163,13 @@ export function getTutorial(slug: string, locale: Locale): Tutorial | null {
   const raw = fs.readFileSync(mdxPath, 'utf-8');
   const { data, content } = matter(raw);
   const frontmatter = data as TutorialFrontmatter;
+  const c = frontmatter.challenge;
+  const nonempty = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+  if (c !== undefined && (!c || !Number.isSafeInteger(c.version) || c.version < 1 ||
+    !nonempty(c.title) || !nonempty(c.prompt) || !Array.isArray(c.checks) ||
+    !c.checks.length || !c.checks.every(nonempty) || new Set(c.checks).size !== c.checks.length)) {
+    throw new Error(`Invalid challenge: ${slug}/${locale}`);
+  }
   const stats = readingTime(content);
 
   return {
@@ -204,6 +211,7 @@ export function getAllTutorials(locale: Locale): TutorialSummary[] {
       cover: meta.cover,
       title: fm.title,
       description: fm.description,
+      hasChallenge: fm.challenge !== undefined,
       locale,
       availableLocales: getTutorialAvailableLocales(meta),
     });

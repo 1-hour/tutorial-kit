@@ -2,32 +2,24 @@
 
 import { useEffect, useState } from 'react';
 
-const key = '1hour:codex-cli-basics:challenge:v1';
+import type { Challenge } from '@/lib/types';
 
-export function CodexChallenge({ zh }: { zh: boolean }) {
+export function CourseChallenge({ zh, slug, challenge }: { zh: boolean; slug: string; challenge: Challenge }) {
+  const { title, prompt, checks, version } = challenge;
+  const key = `1hour:${slug}:challenge:v${version}`;
   const [done, setDone] = useState<boolean[] | null>(null);
   const [saved, setSaved] = useState(true);
   useEffect(() => {
     let values: unknown[] = [];
     try { values = JSON.parse(localStorage.getItem(key) || '[]'); }
     catch { setSaved(false); }
-    setDone([0, 1, 2].map(i => values?.[i] === true));
-  }, []);
-
-  const checks = zh ? [
-    '我先让 Codex 只读分析，并确认了项目的启动命令。',
-    '我让它只改 README，写明前置条件和启动步骤。',
-    '我检查了 git diff 和 git status，确认没有无关改动，并对照项目配置核实了命令。',
-  ] : [
-    'I asked Codex to inspect the project without edits and identified the start command.',
-    'I limited edits to the README and documented prerequisites and startup steps.',
-    'I reviewed git diff and git status for unrelated changes and checked the command against the project configuration.',
-  ];
+    setDone(checks.map((_, i) => values?.[i] === true));
+  }, [key, checks]);
 
   return (
     <section id="challenge" className="my-10 border-y py-6 space-y-3">
-      <h2 className="text-xl font-semibold">{zh ? '独立挑战 · 补全启动说明' : 'Solo challenge · Write a quick start'}</h2>
-      <p>{zh ? '选一个干净的练习仓库，自己设计 Codex CLI 提示词，让新同事能按 README 启动项目。' : 'In a clean practice repo, write your own Codex CLI prompts so a teammate can start the project from the README.'}</p>
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <p>{prompt}</p>
       <fieldset disabled={!done}>
         <legend className="font-medium" aria-live="polite">{zh ? '自评检查点' : 'Self-assessment'} · {done?.filter(Boolean).length ?? '–'}/{checks.length}</legend>
         {checks.map((text, i) => (

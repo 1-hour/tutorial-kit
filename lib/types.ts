@@ -83,7 +83,15 @@ export interface TutorialMeta {
 /**
  * Tutorial frontmatter (per-language)
  */
+export interface Challenge {
+  version: number;
+  title: string;
+  prompt: string;
+  checks: string[];
+}
+
 export interface TutorialFrontmatter {
+  challenge?: Challenge;
   title: string;
   description: string;
   translator?: string;
@@ -106,6 +114,7 @@ export interface Tutorial {
  * Tutorial summary (for listing pages, no full content)
  */
 export interface TutorialSummary {
+  hasChallenge?: boolean;
   slug: string;
   category: string;
   difficulty: Difficulty;
