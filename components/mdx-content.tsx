@@ -72,6 +72,9 @@ export function MDXContent({ source, locale, slug }: { source: string; locale: L
       source={source}
       components={components}
       options={{
+        // Local course content uses expression props such as checklist items.
+        blockJS: false,
+        blockDangerousJS: true,
         mdxOptions: {
           remarkPlugins: [remarkGfm],
           rehypePlugins: [
