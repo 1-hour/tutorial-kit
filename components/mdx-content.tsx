@@ -14,7 +14,7 @@ import { getUIStrings } from '@/lib/content';
 import { getLessonStructure } from '@/lib/lesson-structure';
 import type { Locale } from '@/lib/types';
 
-const INTERACTIVE_PILOTS = new Set(['xiaohongshu-personal-selling', 'claude-code-basics']);
+const INTERACTIVE_PILOTS = new Set(['xiaohongshu-personal-selling', 'claude-code-basics', 'ai-coding-maintain-project']);
 
 /** Render MDX with localized components while keeping the article server-rendered. */
 export function MDXContent({ source, locale, slug }: { source: string; locale: Locale; slug: string }) {
