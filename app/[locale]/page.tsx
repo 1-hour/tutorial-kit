@@ -1,3 +1,4 @@
+import { HomeSearch } from '@/components/home-search';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -83,7 +84,7 @@ export default async function HomePage({
   return (
     <>
       {/* Hero: one clear next action, then the full catalogue. */}
-      <section className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 lg:px-8">
+      <section className="editorial-hero mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 lg:px-8">
         <h1 className="mb-6 text-5xl font-bold tracking-tight sm:text-6xl">
           {ui.home.hero_title_prefix}{' '}
           <span className="gradient-text">{ui.home.hero_title_highlight}</span>
@@ -92,6 +93,16 @@ export default async function HomePage({
         <p className="mx-auto mb-8 max-w-2xl text-xl text-muted-foreground">
           {ui.home.hero_description}
         </p>
+        <HomeSearch zh={loc === 'zh'} />
+        <nav className="mb-5" data-testid="goals">
+          <p className="font-medium">{loc === 'zh' ? '今天想完成什么？' : 'What do you want to achieve today?'}</p>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            {paths.filter(path => path.tutorials.length).slice(0, 3).map(path => (
+              <Link key={path.id} className="flex min-h-11 items-center rounded-xl border bg-background px-3 text-sm hover:border-primary"
+                href={`/${loc}/tutorials/${path.tutorials[0].slug}/`}>{path.outcome}</Link>
+            ))}
+          </div>
+        </nav>
         <div className="flex flex-col justify-center gap-4 sm:flex-row">
           <Link
             href={startHref}

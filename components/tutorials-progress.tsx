@@ -10,7 +10,7 @@ import {
   useLearningSnapshot,
 } from '@/lib/learning-progress';
 
-export function TutorialsProgress({ slugs, locale }: { slugs: string[]; locale: string }) {
+export function TutorialsProgress({ titles, slugs, locale }: { titles: string[]; slugs: string[]; locale: string }) {
   const keys = useMemo(
     () => [READ_STORAGE_KEY, ...slugs.map(stepProgressStorageKey)],
     [slugs],
@@ -19,12 +19,14 @@ export function TutorialsProgress({ slugs, locale }: { slugs: string[]; locale: 
   const values = parseSnapshot(snapshot, keys);
   const validSlugs = new Set(slugs);
   const readCount = parseReadSlugs(values[0]).filter((slug) => validSlugs.has(slug)).length;
+  const rows: { slug: string; title: string; done: number; total: number }[] = [];
   let inProgress = 0;
   let verified = 0;
 
   slugs.forEach((slug, index) => {
     const summary = parseStepProgress(values[index + 1]);
     if (!summary || summary.done === 0) return;
+    rows.push({ slug, title: titles[index], ...summary });
     if (summary.done === summary.total) verified += 1;
     else inProgress += 1;
   });
@@ -45,6 +47,13 @@ export function TutorialsProgress({ slugs, locale }: { slugs: string[]; locale: 
           {zh ? `成果已验收 ${verified} 门` : `${verified} self-verified`}
         </span>
       </div>
+      {rows.length > 0 && <ul className="mt-3 divide-y text-sm">
+        {rows.map(row => <li key={row.slug}>
+          <a className="flex min-h-11 items-center justify-between gap-3 hover:underline" href={`/${locale}/tutorials/${row.slug}/`}>
+            <span>{row.title}</span><span>{row.done}/{row.total}</span>
+          </a>
+        </li>)}
+      </ul>}
     </div>
   );
 }

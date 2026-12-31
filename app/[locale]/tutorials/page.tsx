@@ -48,7 +48,7 @@ export default async function TutorialsPage({
   const zh = loc === 'zh';
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="editorial-shell mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <header className="mb-8">
         <h1 className="mb-2 text-4xl font-bold">{ui.list.title}</h1>
         <p className="text-muted-foreground">
@@ -59,7 +59,7 @@ export default async function TutorialsPage({
       </header>
 
       <ContinueLearning items={tutorials} locale={loc} />
-      <TutorialsProgress slugs={tutorials.map((tutorial) => tutorial.slug)} locale={loc} />
+      <TutorialsProgress titles={tutorials.map(t => t.title)} slugs={tutorials.map((tutorial) => tutorial.slug)} locale={loc} />
 
       <section aria-labelledby="learning-paths-title" className="mb-12">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

@@ -115,11 +115,17 @@ test('lesson analytics deduplicates start, measures verification, and does not b
   await boxes.first().uncheck();
   await boxes.first().check();
   await completeChecklist(page.getByTestId('step-checklist-claude-code-basics'));
+  await boxes.last().uncheck();
+  await boxes.last().check();
 
   const events = await page.evaluate(() => (window as unknown as { __lessonEvents: AnalyticsEvent[] }).__lessonEvents);
   const starts = events.filter((event) => event[1] === 'lesson_start');
   const outcomes = events.filter((event) => event[1] === 'lesson_outcome_self_verified');
   expect(starts, JSON.stringify(events)).toHaveLength(1);
+  expect(events.filter((event) => event[1] === 'lesson_step_completed')).toHaveLength(await boxes.count());
+  expect(events.filter((event) => event[1] === 'lesson_completed')).toEqual([
+    ['event', 'lesson_completed', { tutorial_slug: 'claude-code-basics', locale: 'en' }],
+  ]);
   expect(outcomes).toHaveLength(1);
   expect(outcomes[0][2].step_id).toBe('outcome-verified');
   expect(Number.isInteger(outcomes[0][2].elapsed_seconds)).toBe(true);

@@ -2,6 +2,7 @@
 
 export type LessonEvent =
   | 'lesson_start'
+  | 'lesson_completed'
   | 'lesson_step_completed'
   | 'lesson_outcome_self_verified'
   | 'lesson_resume';

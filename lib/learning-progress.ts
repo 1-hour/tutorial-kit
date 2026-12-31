@@ -172,16 +172,26 @@ export function setLessonStepComplete(
   if (!checking && !unchecking) return false;
 
   const next = checking ? [...completed, id] : completed.filter((item) => item !== id);
-  const start = beginLesson(slug, completed.length > 0);
+  // Keep first achievements separate from the reversible checklist, including legacy progress.
+  const milestonesKey = `1hour-guide:lesson-milestones:v1:${slug}`;
+  const achieved = new Set([...parseLessonSteps(readRaw(milestonesKey), items), ...completed]);
+  const firstCheck = checking && !achieved.has(id);
+  const finishKey = `1hour-guide:lesson-finished:v1:${slug}`;
+  const firstFinish = next.length === items.length && !readRaw(finishKey);
+  if (firstFinish || completed.length === items.length) writeRaw(finishKey, '1');
+  const start = beginLesson(slug, achieved.size > 0);
+  if (checking) achieved.add(id);
+  writeRaw(milestonesKey, JSON.stringify([...achieved]));
   writeRaw(storageKey, JSON.stringify(next));
 
   if (start.isNew && start.startedAt) {
     trackLessonEvent('lesson_start', { tutorial_slug: slug, locale });
   }
-  if (checking) {
+  if (firstCheck) {
     trackLessonEvent('lesson_step_completed', { tutorial_slug: slug, locale, step_id: id });
   }
-  if (completed.length < items.length && next.length === items.length) {
+  if (firstFinish) {
+    trackLessonEvent('lesson_completed', { tutorial_slug: slug, locale });
     trackLessonEvent('lesson_outcome_self_verified', {
       tutorial_slug: slug,
       locale,

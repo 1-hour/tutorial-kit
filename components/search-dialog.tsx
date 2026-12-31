@@ -51,6 +51,11 @@ export function SearchDialog({ locale, placeholder, noResults, minLabel }: Searc
     loadIndex();
   }, [loadIndex]);
 
+  useEffect(() => {
+    window.addEventListener('guide:search', openDialog);
+    return () => window.removeEventListener('guide:search', openDialog);
+  }, [openDialog]);
+
   // Keyboard shortcut: Cmd/Ctrl+K to open
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

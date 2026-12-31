@@ -221,7 +221,7 @@ export default async function TutorialPage({
               ))}
             </div>
           )}
-          <ReadingTimer slug={slug} duration={tut.meta.duration} locale={loc} />
+          <ReadingTimer title={tut.frontmatter.title} slug={slug} duration={tut.meta.duration} locale={loc} />
         </header>
 
         {isInteractivePilot && lessonStructure.tasks.length > 0 && (

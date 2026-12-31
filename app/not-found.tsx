@@ -43,7 +43,7 @@ export default function NotFound() {
 
         {/* Description */}
         <p className="text-lg text-muted-foreground mb-8 max-w-md mx-auto">
-          Looks like this tutorial doesn't exist yet. But we have plenty of others that take exactly 60 minutes.
+          Looks like this tutorial doesn&apos;t exist yet. But we have plenty of others that take exactly 60 minutes.
         </p>
 
         {/* Actions */}
