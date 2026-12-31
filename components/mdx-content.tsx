@@ -38,7 +38,13 @@ export function MDXContent({ source, locale, slug }: { source: string; locale: L
   if (INTERACTIVE_PILOTS.has(slug)) {
     Object.assign(components, {
       StepChecklist: function PilotStepChecklist(props: Omit<StepChecklistProps, 'slug' | 'locale'>) {
-        return <StepChecklist {...props} slug={slug} locale={locale} />;
+        // next-mdx-remote 6 may omit array-valued JSX props during the RSC bridge;
+        // the authored checklist follows LessonTask order, so recover it from the
+        // already parsed lesson structure instead of rendering a broken page.
+        const items = Array.isArray(props.items) && props.items.length > 0
+          ? props.items
+          : (lessonStructure?.tasks ?? []).map((task) => ({ id: task.id, label: task.title }));
+        return <StepChecklist {...props} items={items} slug={slug} locale={locale} />;
       },
       CopyBlock: function PilotCopyBlock(props: Omit<CopyBlockProps, 'slug' | 'locale'>) {
         return <CopyBlock {...props} slug={slug} locale={locale} />;
