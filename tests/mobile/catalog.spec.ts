@@ -7,12 +7,12 @@ test('catalog shows nine cards, adds nine more, and resets pagination after filt
   await page.goto(catalogPath);
   await expect(cards(page)).toHaveCount(9);
   await expect(page.locator('[data-catalog-item]:visible')).toHaveCount(9);
-  await expect(page.getByRole('status')).toContainText('显示 9 / 42 门课程');
+  await expect(page.getByRole('status')).toContainText('显示 9 / 43 门课程');
 
   await page.getByRole('button', { name: '显示更多课程' }).click();
   await expect(cards(page)).toHaveCount(18);
   await expect(page.locator('[data-catalog-item]:visible')).toHaveCount(18);
-  await expect(page.getByRole('status')).toContainText('显示 18 / 42 门课程');
+  await expect(page.getByRole('status')).toContainText('显示 18 / 43 门课程');
 
   await page.getByLabel('搜索课程').fill('a');
   await expect(cards(page)).toHaveCount(9);
@@ -102,12 +102,12 @@ test('catalog filtering does not request content or a separate search index at r
 test.describe('JavaScript-disabled catalog fallback', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('all 42 courses remain visible exactly once and enhancement controls stay hidden', async ({ page }) => {
+  test('all 43 courses remain visible exactly once and enhancement controls stay hidden', async ({ page }) => {
     await page.goto(catalogPath);
-    await expect(cards(page)).toHaveCount(42);
-    await expect(page.locator('[data-catalog-item]:visible')).toHaveCount(42);
+    await expect(cards(page)).toHaveCount(43);
+    await expect(page.locator('[data-catalog-item]:visible')).toHaveCount(43);
     const slugs = await cards(page).evaluateAll((elements) => elements.map((element) => element.getAttribute('data-catalog-item')));
-    expect(new Set(slugs).size).toBe(42);
+    expect(new Set(slugs).size).toBe(43);
     await expect(page.locator('input[type="search"]')).toBeHidden();
     await expect(page.getByRole('button', { name: '显示更多课程' })).toHaveCount(0);
   });

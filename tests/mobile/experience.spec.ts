@@ -39,7 +39,7 @@ test('homepage uses three principles, an exact course count, and consistent prim
     await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(0);
   }
   await expect(page.locator('body')).not.toContainText('42+');
-  await expect(page.locator('.gradient-text').filter({ hasText: /^42$/ })).toHaveCount(1);
+  await expect(page.locator('.gradient-text').filter({ hasText: /^43$/ })).toHaveCount(1);
 
   const primary = page.getByRole('link', { name: '开始学习' }).first();
   await expect(primary).toHaveCSS('background-color', 'rgb(255, 107, 53)');
