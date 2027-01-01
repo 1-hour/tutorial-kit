@@ -29,7 +29,7 @@ export function FocusSession({ slug, zh, status }: { slug: string; zh: boolean; 
   useEffect(() => {
     if (!deadline) return;
     const timer = window.setInterval(() => {
-      const left = Math.max(0, deadline - Date.now());
+      const left = Math.min(hour, Math.max(0, deadline - Date.now()));
       setRemaining(left);
       if (!left) window.clearInterval(timer);
     }, 250);
@@ -43,12 +43,12 @@ export function FocusSession({ slug, zh, status }: { slug: string; zh: boolean; 
 
   const seconds = Math.ceil(remaining / 1000);
   return <div data-testid="focus-bar" className="fixed inset-x-0 top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 border-b bg-background px-2 text-sm shadow">
-    <span className="hidden sm:inline">{status}</span>
+    <span className="w-full text-center sm:w-auto">{status}</span>
     {seconds ? <>
       <span role="timer" className="font-mono">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
       <button className="min-h-11 px-2" onClick={() => {
         if (deadline) {
-          save(null, Math.max(0, deadline - Date.now()));
+          save(null, Math.min(hour, Math.max(0, deadline - Date.now())));
         } else save(Date.now() + remaining, remaining);
       }}>{deadline ? (zh ? '暂停' : 'Pause') : (zh ? '继续' : 'Resume')}</button>
     </> : <span role="status">{zh ? '时间到，可继续学习' : 'Time’s up — keep learning'}</span>}
