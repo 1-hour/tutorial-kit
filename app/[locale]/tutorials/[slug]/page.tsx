@@ -1,3 +1,4 @@
+import { getLearningPaths as skillPaths } from '@/lib/content';
 import { CourseChallenge } from '@/components/course-challenge';
 import { LearnWithAI } from '@/components/learn-with-ai';
 import Link from 'next/link';
@@ -246,6 +247,18 @@ export default async function TutorialPage({
             </div>
 
             {tut.frontmatter.challenge && <CourseChallenge key={slug} slug={slug} challenge={tut.frontmatter.challenge} zh={loc === 'zh'} />}
+            <nav className="my-8 rounded-xl border p-5 break-words" aria-label={loc === 'zh' ? '技能路径' : 'Skill paths'}>
+              <Link className="inline-block py-3 font-bold underline" href={`/${loc}/roadmap/#outcome-paths-title`}>
+                {loc === 'zh' ? '技能图谱 · 推荐顺序，非必要前置' : 'Skill map · suggested order, not prerequisites'}
+              </Link>
+              {skillPaths(loc).map(path => {
+                const i = path.tutorials.findIndex(item => item.slug === slug);
+                const next = path.tutorials[i + 1];
+                return i >= 0 && next ? <Link key={path.id} className="block py-3 text-primary underline" href={`/${loc}/tutorials/${next.slug}/`}>
+                  {loc === 'zh' ? '下一小时推荐' : 'Suggested next hour'} → {next.title}
+                </Link> : null;
+              })}
+            </nav>
             {/* Related tutorials + product CTA (mapped in content/cta.yaml) */}
             <RelatedAndCTA slug={slug} locale={loc} category={tut.meta.category} />
 

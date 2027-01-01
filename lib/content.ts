@@ -312,6 +312,26 @@ export function getLearningPaths(locale: Locale): ResolvedLearningPath[] {
   const paths = getRoadmap().paths ?? [];
   const bySlug = new Map(getAllTutorials(locale).map((tutorial) => [tutorial.slug, tutorial]));
 
+  const edges = new Map<string, Set<string>>();
+  for (const { tutorials, id } of paths) {
+    if (!tutorials.length) throw new Error(`Empty path: ${id}`);
+    tutorials.forEach((slug, i) => {
+      if (!bySlug.has(slug)) throw new Error(`Missing ${locale}/${slug} in ${id}`);
+      if (!edges.has(slug)) edges.set(slug, new Set());
+      if (i) edges.get(tutorials[i - 1])!.add(slug);
+    });
+  }
+  const active = new Set<string>(), done = new Set<string>();
+  function visit(slug: string) {
+    if (active.has(slug)) throw new Error(`Path cycle: ${slug}`);
+    if (done.has(slug)) return;
+    active.add(slug);
+    edges.get(slug)?.forEach(visit);
+    active.delete(slug);
+    done.add(slug);
+  }
+  edges.forEach((_, slug) => visit(slug));
+
   return paths.flatMap((learningPath) => {
     const tutorials = learningPath.tutorials
       .map((slug) => bySlug.get(slug))
