@@ -84,6 +84,7 @@ export interface TutorialMeta {
  * Tutorial frontmatter (per-language)
  */
 export interface Challenge {
+  localTest?: { command: string; source: string };
   version: number;
   title: string;
   prompt: string;

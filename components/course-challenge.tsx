@@ -20,6 +20,11 @@ export function CourseChallenge({ zh, slug, challenge }: { zh: boolean; slug: st
     <section id="challenge" className="my-10 border-y py-6 space-y-3">
       <h2 className="text-xl font-semibold">{title}</h2>
       <p>{prompt}</p>
+      {challenge.localTest && <details>
+        <summary className="cursor-pointer py-3">{zh ? '审阅本地测试' : 'Review local test'}</summary>
+        <pre className="overflow-x-auto bg-muted p-3"><code>{challenge.localTest.source}</code></pre>
+        <p className="mt-3"><code>{challenge.localTest.command}</code></p>
+      </details>}
       <fieldset disabled={!done}>
         <legend className="font-medium" aria-live="polite">{zh ? '自评检查点' : 'Self-assessment'} · {done?.filter(Boolean).length ?? '–'}/{checks.length}</legend>
         {checks.map((text, i) => (

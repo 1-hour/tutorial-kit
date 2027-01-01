@@ -166,6 +166,7 @@ export function getTutorial(slug: string, locale: Locale): Tutorial | null {
   const c = frontmatter.challenge;
   const nonempty = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
   if (c !== undefined && (!c || !Number.isSafeInteger(c.version) || c.version < 1 ||
+    (c.localTest !== undefined && (!c.localTest || !nonempty(c.localTest.command) || !nonempty(c.localTest.source))) ||
     !nonempty(c.title) || !nonempty(c.prompt) || !Array.isArray(c.checks) ||
     !c.checks.length || !c.checks.every(nonempty) || new Set(c.checks).size !== c.checks.length)) {
     throw new Error(`Invalid challenge: ${slug}/${locale}`);
