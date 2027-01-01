@@ -1,3 +1,4 @@
+import { GoalMap } from '@/components/goal-map';
 import { LearningReport } from '@/components/learning-report';
 import { HomeSearch } from '@/components/home-search';
 import Link from 'next/link';
@@ -95,15 +96,8 @@ export default async function HomePage({
           {ui.home.hero_description}
         </p>
         <HomeSearch zh={loc === 'zh'} />
-        <nav className="mb-5" data-testid="goals">
-          <p className="font-medium">{loc === 'zh' ? '今天想完成什么？' : 'What do you want to achieve today?'}</p>
-          <div className="mt-2 flex flex-wrap justify-center gap-2">
-            {paths.filter(path => path.tutorials.length).slice(0, 3).map(path => (
-              <Link key={path.id} className="flex min-h-11 items-center rounded-xl border bg-background px-3 text-sm hover:border-primary"
-                href={`/${loc}/tutorials/${path.tutorials[0].slug}/`}>{path.outcome}</Link>
-            ))}
-          </div>
-        </nav>
+        <ContinueLearning items={allTutorials} locale={loc} />
+        <GoalMap paths={paths.filter(p => p.tutorials.length)} locale={loc} />
         <div className="flex flex-col justify-center gap-4 sm:flex-row">
           <Link
             href={startHref}
@@ -122,7 +116,7 @@ export default async function HomePage({
       </section>
 
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
-        <ContinueLearning items={allTutorials} locale={loc} />
+
         <LearningReport items={allTutorials} locale={loc} />
       </div>
 

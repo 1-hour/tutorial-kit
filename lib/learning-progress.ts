@@ -233,3 +233,8 @@ export function beginLesson(
   writeRaw(key, String(startedAt));
   return { startedAt, isNew: true };
 }
+
+export const goalKey = '1hour-guide:goal:v1';
+export const skipKey = (slug: string) => `1hour-guide:skip:v1:${slug}`;
+export function selectGoal(id: string) { writeRaw(goalKey, id); }
+export function setSkipped(slug: string, skip: boolean) { writeRaw(skipKey(slug), skip ? '1' : '0'); }
