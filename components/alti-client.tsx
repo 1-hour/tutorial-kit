@@ -144,7 +144,11 @@ export function ALTIClient({ locale, data, layerIndex, copy }: Props) {
       .replace('{type}', picked.type)
       .replace('{title}', picked.match.result.title[locale])
       .replace('{layer}', layerIndex[picked.match.result.layer]?.name ?? '');
-    const url = typeof window !== 'undefined' ? window.location.href : '';
+    const link = new URL(window.location.href);
+    link.searchParams.set('utm_source', 'alti');
+    link.searchParams.set('utm_medium', 'referral');
+    link.searchParams.set('utm_campaign', 'result_share');
+    const url = link.href;
     return { text, url, full: `${text}\n${url}` };
   };
 
@@ -233,12 +237,12 @@ export function ALTIClient({ locale, data, layerIndex, copy }: Props) {
   };
 
   const nativeShare = async () => {
-    const { full, url } = buildShareText();
+    const { text, url } = buildShareText();
     if (!navigator.share) {
       return copyText();
     }
     try {
-      await navigator.share({ text: full, url });
+      await navigator.share({ text, url });
       setShareOpen(false);
     } catch {
       /* user cancelled or failed */
