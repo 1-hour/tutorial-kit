@@ -4,7 +4,6 @@ const sellingPath = '/zh/tutorials/xiaohongshu-personal-selling/';
 const claudeZhPath = '/zh/tutorials/claude-code-basics/';
 const claudeEnPath = '/en/tutorials/claude-code-basics/';
 
-type AnalyticsEvent = [string, string, Record<string, unknown>];
 
 async function expectTouchTarget(locator: Locator) {
   await expect(locator).toBeVisible();
@@ -101,13 +100,7 @@ test('scrolling marks only reading, never practical completion', async ({ page }
 
 test('lesson analytics deduplicates start, measures verification, and does not backfill old progress', async ({ page }) => {
   await page.addInitScript(() => {
-    const target = window as unknown as { __lessonEvents: AnalyticsEvent[] };
-    target.__lessonEvents = [];
-    Object.defineProperty(target, 'gtag', {
-      configurable: false,
-      writable: false,
-      value: (...args: unknown[]) => target.__lessonEvents.push(args as AnalyticsEvent),
-    });
+    sessionStorage.setItem('1hour:local-counts', 'yes');
   });
   await page.goto(claudeEnPath);
   const boxes = page.getByTestId('step-checklist-claude-code-basics').getByRole('checkbox');
@@ -118,34 +111,15 @@ test('lesson analytics deduplicates start, measures verification, and does not b
   await boxes.last().uncheck();
   await boxes.last().check();
 
-  const events = await page.evaluate(() => (window as unknown as { __lessonEvents: AnalyticsEvent[] }).__lessonEvents);
-  const starts = events.filter((event) => event[1] === 'lesson_start');
-  const outcomes = events.filter((event) => event[1] === 'lesson_outcome_self_verified');
-  expect(starts, JSON.stringify(events)).toHaveLength(1);
-  expect(events.filter((event) => event[1] === 'lesson_step_completed')).toHaveLength(await boxes.count());
-  expect(events.filter((event) => event[1] === 'lesson_completed')).toEqual([
-    ['event', 'lesson_completed', { tutorial_slug: 'claude-code-basics', locale: 'en' }],
-  ]);
-  expect(outcomes).toHaveLength(1);
-  expect(outcomes[0][2].step_id).toBe('outcome-verified');
-  expect(Number.isInteger(outcomes[0][2].elapsed_seconds)).toBe(true);
-  expect(outcomes[0][2].elapsed_seconds as number).toBeGreaterThanOrEqual(0);
-  expect(JSON.stringify(outcomes[0][2])).not.toContain('npm');
+  const counts = await page.evaluate(() => Object.fromEntries(Object.entries(sessionStorage).filter(([key]) => key.startsWith('1hour:local-counts:')).map(([k,v]) => [k.split(':')[2], Number(v)])));
+  expect(counts).toEqual({lesson_start:1, lesson_step_completed:await boxes.count(), lesson_completed:1, lesson_outcome_self_verified:1});
 });
 
 test('continue-learning resumes a valid local lesson and records only the resume event', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('1hour-guide:last-tutorial:v1', 'claude-code-basics');
     localStorage.setItem('1hour-guide:step-progress:v1:claude-code-basics', JSON.stringify({ done: 2, total: 6 }));
-    Object.defineProperty(window, 'gtag', {
-      configurable: false,
-      writable: false,
-      value: (...args: unknown[]) => {
-        const events = JSON.parse(localStorage.getItem('__test-lesson-events') ?? '[]') as AnalyticsEvent[];
-        events.push(args as AnalyticsEvent);
-        localStorage.setItem('__test-lesson-events', JSON.stringify(events));
-      },
-    });
+    sessionStorage.setItem('1hour:local-counts', 'yes');
   });
   await page.goto('/en/tutorials/');
   const resume = page.getByRole('link', { name: 'Resume lesson →' });
@@ -153,30 +127,21 @@ test('continue-learning resumes a valid local lesson and records only the resume
   await expect(page.getByRole('region', { name: 'Continue learning' })).toContainText('Practice 2/6');
   await resume.click();
   await expect(page).toHaveURL(/\/en\/tutorials\/claude-code-basics\/$/);
-  const events = await page.evaluate(() => JSON.parse(localStorage.getItem('__test-lesson-events') ?? '[]') as AnalyticsEvent[]);
-  const resumes = events.filter((event) => event[1] === 'lesson_resume');
-  expect(resumes).toHaveLength(1);
-  expect(resumes[0][2]).toMatchObject({ tutorial_slug: 'claude-code-basics', locale: 'en' });
+  const counts = await page.evaluate(() => Object.fromEntries(Object.entries(sessionStorage).filter(([key]) => key.startsWith('1hour:local-counts:')).map(([k,v]) => [k.split(':')[2], Number(v)])));
+  expect(counts).toEqual({lesson_resume:1});
 });
 
 test('legacy checklist progress does not invent a start time', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('1hour-guide:step-checklist:v1:claude-code-basics', JSON.stringify(['install']));
-    const target = window as unknown as { __lessonEvents: AnalyticsEvent[] };
-    target.__lessonEvents = [];
-    Object.defineProperty(target, 'gtag', {
-      configurable: false,
-      writable: false,
-      value: (...args: unknown[]) => target.__lessonEvents.push(args as AnalyticsEvent),
-    });
+    sessionStorage.setItem('1hour:local-counts', 'yes');
   });
   await page.goto(claudeEnPath);
   const boxes = page.getByTestId('step-checklist-claude-code-basics').getByRole('checkbox');
   await expect(boxes.first()).toBeChecked();
   await boxes.nth(1).check();
-  const events = await page.evaluate(() => (window as unknown as { __lessonEvents: AnalyticsEvent[] }).__lessonEvents);
-  expect(events.filter((event) => event[1] === 'lesson_step_completed')).toHaveLength(1);
-  expect(events.filter((event) => event[1] === 'lesson_start')).toHaveLength(0);
+  const counts = await page.evaluate(() => Object.fromEntries(Object.entries(sessionStorage).filter(([key]) => key.startsWith('1hour:local-counts:')).map(([k,v]) => [k.split(':')[2], Number(v)])));
+  expect(counts).toEqual({lesson_step_completed:1});
   expect(await page.evaluate(() => localStorage.getItem('1hour-guide:lesson-started-at:v1:claude-code-basics'))).toBeNull();
 });
 
@@ -227,13 +192,7 @@ test('pilot task anchors, quiz placement, and HowTo schemas match the lesson str
 
 test('task controls complete idempotently, follow real anchors, and keep all progress in sync', async ({ page }) => {
   await page.addInitScript(() => {
-    const target = window as unknown as { __lessonEvents: AnalyticsEvent[] };
-    target.__lessonEvents = [];
-    Object.defineProperty(target, 'gtag', {
-      configurable: false,
-      writable: false,
-      value: (...args: unknown[]) => target.__lessonEvents.push(args as AnalyticsEvent),
-    });
+    sessionStorage.setItem('1hour:local-counts', 'yes');
   });
   await page.goto(claudeEnPath);
   const checklist = page.getByTestId('step-checklist-claude-code-basics');
@@ -256,10 +215,8 @@ test('task controls complete idempotently, follow real anchors, and keep all pro
   await expect(checklist.getByRole('progressbar')).toHaveAttribute('value', '6');
 
   await page.getByTestId('complete-task-outcome-verified').click();
-  const events = await page.evaluate(() => (window as unknown as { __lessonEvents: AnalyticsEvent[] }).__lessonEvents);
-  expect(events.filter((event) => event[1] === 'lesson_start')).toHaveLength(1);
-  expect(events.filter((event) => event[1] === 'lesson_step_completed')).toHaveLength(6);
-  expect(events.filter((event) => event[1] === 'lesson_outcome_self_verified')).toHaveLength(1);
+  const counts = await page.evaluate(() => Object.fromEntries(Object.entries(sessionStorage).filter(([key]) => key.startsWith('1hour:local-counts:')).map(([k,v]) => [k.split(':')[2], Number(v)])));
+  expect(counts).toMatchObject({lesson_start:1, lesson_step_completed:6, lesson_outcome_self_verified:1});
 
   await checklist.getByRole('checkbox').first().uncheck();
   await expect(page.getByTestId('lesson-status')).toContainText('In progress 5/6');

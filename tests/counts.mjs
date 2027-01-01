@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {enableCounts,trackLessonEvent,consentKey} from '../lib/lesson-analytics.ts';
+const data = new Map();
+globalThis.sessionStorage = {getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+trackLessonEvent('lesson_start');
+assert.equal(data.size,0);
+enableCounts(true);
+for(const name of ['secret','__proto__',{},'lesson_start']) trackLessonEvent(name,{step_id:'secret'});
+assert.deepEqual([...data],[[consentKey,'yes'],[`${consentKey}:lesson_start`,'1']]);
+Object.defineProperty(navigator,'doNotTrack',{value:'1'});
+trackLessonEvent('lesson_start');
+assert.equal(data.get(`${consentKey}:lesson_start`),'1');
+enableCounts(false);
+assert.equal(data.size,0);
