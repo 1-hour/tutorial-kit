@@ -1,5 +1,6 @@
 import Script from 'next/script';
 import { getSiteConfig } from '@/lib/content';
+import { CounterscaleBeacon } from './counterscale-beacon';
 
 export function Analytics() {
   const site = getSiteConfig();
@@ -34,21 +35,9 @@ export function Analytics() {
         </>
       )}
       {counterscale && counterscale.dashboardUrl && (
-        <Script id="counterscale-init" strategy="afterInteractive">
-          {`
-            (function() {
-              window.counterscale = {
-                q: [["set", "siteId", "${counterscale.siteId}"], ["trackPageview"]]
-              };
-            })();
-          `}
-        </Script>
-      )}
-      {counterscale && counterscale.dashboardUrl && (
-        <Script
-          id="counterscale-tracker"
-          src={`${counterscale.dashboardUrl}/tracker.js`}
-          strategy="lazyOnload"
+        <CounterscaleBeacon
+          siteId={counterscale.siteId}
+          endpoint={`${counterscale.dashboardUrl}/collect`}
         />
       )}
     </>
